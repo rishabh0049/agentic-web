@@ -1,0 +1,62 @@
+/* Loaded after the official assistant.css to match this site's colours. */
+#agent-app {
+  --ns-bg: var(--card);
+  --ns-fg: var(--ink);
+  --ns-primary: var(--brand);
+  --ns-accent: var(--brand);
+  --ns-border: var(--line);
+  --ns-panelbg: var(--card);
+  --ns-msgbg: var(--bg);
+  --ns-muted: var(--muted);
+}
+.assistant {
+  margin-top: 8px;
+}
+#agent-app label {
+  flex: initial;
+}
+#agent-app input,
+#agent-app select {
+  min-height: 0;
+}
+#agent-app.ns-composed-app [data-ns-slot='chat'] {
+  height: 520px; /* the runtime gives its chat a 480px minimum */
+}
+#agent-app .ns-consent,
+#agent-app .errata-blocked {
+  color: #3d2c00;
+  background: #fffbeb;
+}
+#agent-app .ns-consent .ns-consent-sub,
+#agent-app .ns-consent .ns-consent-req {
+  color: #5c4400;
+}
+
+/* The runtime hardcodes several light backgrounds and dim links. */
+@media (prefers-color-scheme: dark) {
+  #agent-app .ns-anode,
+  #agent-app .ns-w-choice,
+  #agent-app .ns-w-choice:hover:not(:disabled),
+  #agent-app .ns-tbox,
+  body .ns-modal-card {
+    background: var(--card);
+    color: var(--ink);
+  }
+  #agent-app .ns-row,
+  #agent-app .ns-row pre,
+  body .ns-modal-card pre,
+  body .ns-mact {
+    background: var(--bg);
+    color: var(--ink);
+  }
+  #agent-app a,
+  #agent-app .ns-key-providers a {
+    color: var(--brand-text);
+    border-color: var(--brand-text);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  #agent-app .ns-hint.warn {
+    color: var(--warn);
+  }
+}
