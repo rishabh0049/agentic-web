@@ -1,4 +1,4 @@
-import { daysBetween, formatDate, plural } from './dates.ts';
+import { daysBetween, formatDate, plural, shiftDays } from './dates.ts';
 import type { NoticeState } from './feed.ts';
 
 /** What the reader decided to do, in a form a rule can check. */
@@ -26,6 +26,11 @@ function evaluate(
   const passed = (date: string) => (date < today ? ' That date has passed, so check that you did it.' : '');
   if (notice.kind === 'deadline' && check.kind === 'deadline') {
     const late = daysBetween(notice.value.date, check.actOn);
+    if (late > 0 && notice.value.date < today) {
+      return {
+        broken: `The deadline was ${formatDate(notice.value.date)} and has passed. Ask the organisation what can still be done.`,
+      };
+    }
     return late > 0
       ? {
           broken: `You planned to act on ${formatDate(check.actOn)}. The deadline is ${formatDate(notice.value.date)}, ${plural(late, 'day')} before that.`,
@@ -44,7 +49,11 @@ function evaluate(
     }
     return given < notice.value.days
       ? {
-          broken: `This needs ${needs} of notice. Booking on ${formatDate(check.bookOn)} gives ${plural(given, 'day')}.`,
+          broken:
+            `This needs ${needs} of notice. Booking on ${formatDate(check.bookOn)} gives ${plural(given, 'day')}.` +
+            (shiftDays(check.eventOn, -notice.value.days) < today
+              ? ' It is now too late to book for that date.'
+              : ''),
         }
       : {
           fine: `This needs ${needs} of notice and your booking gives ${plural(given, 'day')}.${passed(check.bookOn)}`,

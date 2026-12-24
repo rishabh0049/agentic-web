@@ -53,7 +53,7 @@ export function headerRules(options: { publicFiles: string[]; frameSources: stri
   ];
   for (const file of options.publicFiles) {
     const set: [string, string][] = [['Access-Control-Allow-Origin', '*']];
-    if (/errata[^/]*\.json$/.test(file)) set.push(['Cache-Control', 'no-cache']);
+    if (/errata[^/]*\.(json|ics)$/.test(file)) set.push(['Cache-Control', 'no-cache']);
     rules.push({ path: `/${file}`, set, detach: [] });
   }
   return rules;

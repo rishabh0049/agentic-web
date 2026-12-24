@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import { generateKeyPair, keyFingerprint, type PrivateKeyJwk } from './crypto.ts';
+import { feedCalendar } from './calendar.ts';
 import { appendEntry, createFeed, refreshFeed, rotateKey, verifyFeed, type FeedTimes } from './feed.ts';
 import { fail, ok, type Result } from './result.ts';
 import type { Feed, NoticeContent, NoticeDraft, Severity } from './types.ts';
@@ -94,6 +95,16 @@ function content(options: Options): NoticeContent {
   throw new Error(`Unknown --kind "${kind}".`);
 }
 
+export const calendarPath = (feedFile: string) => `${feedFile.replace(/\.json$/i, '')}.ics`;
+
+/** Write a signed feed and the calendar made from it. */
+async function writeFeed(file: string, feed: Feed, flag: 'w' | 'wx' = 'w'): Promise<void> {
+  const checked = await verifyFeed(feed);
+  if (!checked.success) throw new Error(checked.error);
+  await writeJson(file, feed, flag);
+  await writeFile(calendarPath(file), feedCalendar(checked.data));
+}
+
 async function loadVerified(file: string): Promise<Feed> {
   const feed = await readJson(file);
   const checked = await verifyFeed(feed);
@@ -111,10 +122,8 @@ async function execute(command: string, options: Options, now: Date): Promise<st
     case 'init': {
       const publisher = { id: need(options, 'id'), name: need(options, 'name') };
       const feed = await createFeed(publisher, await readKey(need(options, 'key')), times);
-      const checked = await verifyFeed(feed, { now });
-      if (!checked.success) throw new Error(checked.error);
       // Replacing a live feed would look like a rollback to everyone who has read it.
-      await writeJson(need(options, 'feed'), feed, 'wx');
+      await writeFeed(need(options, 'feed'), feed, 'wx');
       return 'Feed created. Host it as errata.json next to your site.';
     }
     case 'publish':
@@ -144,8 +153,8 @@ async function execute(command: string, options: Options, now: Date): Promise<st
       }
       const next = await appendEntry(feed, body, await readKey(need(options, 'key')), times);
       if (!next.success) throw new Error(next.error);
-      await writeJson(file, next.data);
-      return `Signed entry ${next.data.entries.length}. Upload ${path.basename(file)} to publish it.`;
+      await writeFeed(file, next.data);
+      return `Signed entry ${next.data.entries.length}. Upload ${path.basename(file)} and ${path.basename(calendarPath(file))} to publish it.`;
     }
     case 'rotate-key': {
       const file = need(options, 'feed');
@@ -156,14 +165,14 @@ async function execute(command: string, options: Options, now: Date): Promise<st
         times,
       );
       if (!next.success) throw new Error(next.error);
-      await writeJson(file, next.data);
+      await writeFeed(file, next.data);
       return 'Key rotated. Sign future entries with the new key.';
     }
     case 'sign': {
       const file = need(options, 'feed');
       const next = await refreshFeed(await loadVerified(file), await readKey(need(options, 'key')), times);
       if (!next.success) throw new Error(next.error);
-      await writeJson(file, next.data);
+      await writeFeed(file, next.data);
       return `Signed again, valid until ${next.data.validUntil}.`;
     }
     case 'verify': {
