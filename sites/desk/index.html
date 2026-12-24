@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Errata Care Desk: recall notices for what agents told you</title>
+    <meta
+      name="description"
+      content="Errata keeps signed copies of what organisations told you and shows which decisions a correction breaks."
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="agent-manifest" href="agent-manifest.json" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site">
+      <div class="wrap">
+        <a class="logo" href="./"><img src="favicon.svg" alt="" />Errata Care Desk</a>
+        <nav aria-label="On this page">
+          <a href="#app">Your plan</a>
+          <a href="#assistant">Assistant</a>
+          <a href="#how">How it works</a>
+          <a href="#publishers">For publishers</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <div id="app">
+        <noscript><p>Errata runs in your browser. Please turn on JavaScript.</p></noscript>
+      </div>
+
+      <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the assistant</h2>
+        <p>
+          It can read your plan, check for corrections, and ask each organisation's own assistant after you
+          agree. Try:
+          <em>"What does my plan rest on?"</em> or <em>"Ask Dial-a-Ride how far ahead to book."</em>
+        </p>
+        <p class="assistant-note">
+          Your messages and the plan data it reads go to the AI provider you choose below. You confirm every
+          change to your record.
+        </p>
+        <p id="assistant-status" role="status">
+          Connecting the assistant… If this message stays, it could not load. The rest of the page still
+          works.
+        </p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+
+      <section id="how" class="card" aria-labelledby="how-heading">
+        <h2 id="how-heading">How it works</h2>
+        <ol>
+          <li>Each organisation publishes one signed file of notices, <code>errata.json</code>.</li>
+          <li>When you rely on a notice, your browser checks the signature and keeps a copy.</li>
+          <li>
+            A correction is added to the file; old entries are never edited. Errata refuses a file that
+            rewrites them.
+          </li>
+          <li>Plain rules, not an AI model, compare each correction with your dates and lists.</li>
+        </ol>
+        <p class="muted">
+          Errata checks when you ask. It does not run while the page is closed, and it cannot know about a
+          change a publisher never records.
+        </p>
+      </section>
+
+      <section id="publishers" class="card" aria-labelledby="publishers-heading">
+        <h2 id="publishers-heading">For publishers: one file</h2>
+        <p>Any static site can offer correctable notices. No server is needed.</p>
+        <pre tabindex="0">
+npm run errata -- keygen --key my.key.json
+npm run errata -- init --feed errata.json --key my.key.json --id my-org --name "My Org"
+npm run errata -- publish --feed errata.json --key my.key.json --notice closing-date \
+  --title "Closing date" --statement "Applications close on 26 March 2027." \
+  --kind deadline --date 2027-03-26</pre>
+        <p>
+          Host <code>errata.json</code> with <code>Access-Control-Allow-Origin: *</code>. Readers can verify
+          it with the dependency-free <a href="errata-kit.js">errata-kit.js</a>.
+        </p>
+        <p class="muted">
+          Demo publishers:
+          <!--PUBLISHER_LINKS-->
+        </p>
+      </section>
+    </main>
+    <footer class="site">
+      <div class="wrap">
+        <p>
+          Demo organisations and notices are fictional. Your record stays in this browser. Open source under
+          Apache-2.0.<!--REPO_LINK-->
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
