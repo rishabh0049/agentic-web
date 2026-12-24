@@ -5,14 +5,14 @@ test('the demo finds the one step a correction breaks, and it can be fixed', asy
   await expect(page.getByTestId('receipt')).toHaveCount(3);
   await weekLater(page);
   await expect(page.getByTestId('summary')).toHaveText('1 of 3 steps must be redone.');
-  expect(await statuses(page)).toEqual(['action-needed', 'still-ok', 'unchanged']);
+  await expect.poll(() => statuses(page)).toEqual(['action-needed', 'still-ok', 'unchanged']);
   await expect(steps(page).first()).toContainText('5 March 2027');
 
   await steps(page).first().getByRole('button', { name: 'Update my plan' }).click();
   await expect(page.getByLabel('Date you will act')).toHaveValue('2027-03-05');
   await page.getByRole('button', { name: 'Save my new plan' }).click();
   await expect(page.getByTestId('summary')).toHaveText('Some notices changed, and your plan still works.');
-  expect(await statuses(page)).toEqual(['unchanged', 'still-ok', 'unchanged']);
+  await expect.poll(() => statuses(page)).toEqual(['unchanged', 'still-ok', 'unchanged']);
 });
 
 test('saying no to contact sends nothing', async ({ page }) => {
@@ -121,7 +121,8 @@ test.describe('when a publisher misbehaves', () => {
     await startDemo(page);
     await page.route(`${PUBLISHER.benefits}errata.week-later.json`, (route) => route.abort());
     await weekLater(page);
-    expect(await statuses(page)).toEqual(['unverifiable', 'still-ok', 'unchanged']);
+    await expect(page.getByTestId('summary')).toBeVisible();
+    await expect.poll(() => statuses(page)).toEqual(['unverifiable', 'still-ok', 'unchanged']);
     await expect(page.getByTestId('summary')).toContainText('Do not assume nothing changed');
   });
 
@@ -156,7 +157,7 @@ test('the demo still tells the same story years from now', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2031-06-01T10:00:00Z'));
   await startDemo(page);
   await weekLater(page);
-  expect(await statuses(page)).toEqual(['action-needed', 'still-ok', 'unchanged']);
+  await expect.poll(() => statuses(page)).toEqual(['action-needed', 'still-ok', 'unchanged']);
   await steps(page).first().getByRole('button', { name: 'Update my plan' }).click();
   await page.getByRole('button', { name: 'Save my new plan' }).click();
   await expect(steps(page).first()).toHaveAttribute('data-status', 'unchanged');

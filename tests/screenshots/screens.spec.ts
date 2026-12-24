@@ -14,38 +14,44 @@ test.beforeEach(async ({ page }) => {
 test('the walkthrough', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Start the 1-minute demo' })).toBeVisible();
-  await page.screenshot({ path: image('start') });
+  await page.screenshot({ animations: 'disabled', path: image('start') });
 
   await page.getByRole('button', { name: 'Start the 1-minute demo' }).click();
   await expect(dialog(page)).toBeVisible();
-  await page.screenshot({ path: image('consent') });
+  await page.screenshot({ animations: 'disabled', path: image('consent') });
   await dialog(page).getByRole('button', { name: 'Allow for this visit' }).click();
   await expect(steps(page)).toHaveCount(3);
-  await page.screenshot({ path: image('planned') });
+  await page.screenshot({ animations: 'disabled', path: image('planned') });
 
   await weekLater(page);
   await expect(page.getByTestId('summary')).toBeVisible();
-  await page.screenshot({ path: image('desk') });
+  await expect(page.getByRole('button', { name: 'Check for corrections' })).toBeEnabled();
+  await page.screenshot({ animations: 'disabled', path: image('desk') });
 
   await steps(page).first().getByRole('button', { name: 'Update my plan' }).click();
   await steps(page)
     .first()
-    .screenshot({ path: image('update') });
+    .screenshot({ animations: 'disabled', path: image('update') });
 
   await page.getByRole('button', { name: 'Read the forged file' }).click();
   await expect(page.getByTestId('forge-result')).toContainText('Refused');
-  await page.locator('section[aria-labelledby="forge-title"]').screenshot({ path: image('forged') });
+  await page
+    .locator('section[aria-labelledby="forge-title"]')
+    .screenshot({ animations: 'disabled', path: image('forged') });
 
   await page.getByRole('button', { name: 'Read its notices' }).click();
   await expect(page.getByRole('button', { name: /^Plan around:/ }).first()).toBeVisible();
-  await page.locator('section[aria-labelledby="own-title"]').screenshot({ path: image('add-own') });
+  await page
+    .locator('section[aria-labelledby="own-title"]')
+    .screenshot({ animations: 'disabled', path: image('add-own') });
 });
 
 test('a publisher page', async ({ page }) => {
   await page.goto(PUBLISHER.benefits);
   await page.getByLabel('Demo: show this page one week later').check();
   await expect(page.getByTestId('correction')).toHaveCount(1);
-  await page.screenshot({ path: image('publisher') });
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.screenshot({ animations: 'disabled', path: image('publisher') });
 });
 
 test('asking another organisation', async ({ page }) => {
@@ -63,8 +69,8 @@ test('asking another organisation', async ({ page }) => {
   await connect(page);
   await say(page, 'Ask Wrenfield when applications close');
   await expect(chat(page)).toContainText('Contact Wrenfield Aging Services on your behalf?');
-  await chat(page).screenshot({ path: image('partner-consent') });
+  await chat(page).screenshot({ animations: 'disabled', path: image('partner-consent') });
   await chat(page).getByRole('button', { name: 'Allow', exact: true }).click();
   await expect(chat(page)).toContainText('26 March 2027.');
-  await chat(page).screenshot({ path: image('partner-answer') });
+  await chat(page).screenshot({ animations: 'disabled', path: image('partner-answer') });
 });
