@@ -1,0 +1,39 @@
+# Testing
+
+| Layer       | Command                 | Covers                                                   |
+| ----------- | ----------------------- | -------------------------------------------------------- |
+| Types       | `npm run typecheck`     | Strict TypeScript, including tests                       |
+| Lint        | `npm run lint`          | Type-aware ESLint and formatting                         |
+| Unit        | `npm run test:coverage` | Kit, desk service, actions, consent, guard, CLI, headers |
+| Browser     | `npm run test:e2e`      | Four real origins, production headers, two engines       |
+| Conformance | `npm run conformance`   | The official checker, pinned to one commit               |
+
+`security-regressions.test.ts` and `review-regressions.test.ts` hold one test for each
+defect found in review.
+
+`npm run check` runs everything but conformance, which downloads the checker on first use.
+
+## What matters most
+
+- **Properties.** Canonical form survives a JSON round trip; editing a signed file never
+  verifies; a plan is `action-needed` exactly when the rule says so.
+- **Official code as the judge.** Action definitions are registered in the runtime's own
+  registry, the network is built by its builder, and links are checked by its partner
+  checker.
+- **Negative paths.** Offline, forged, rolled back, refused consent, reset mid-check, full
+  storage.
+- **Every browser test fails** on a console error, page error or CSP violation unless it
+  declares one it expects.
+- **Accessibility.** axe checks WCAG 2.2 AA rules in light and dark themes, on our markup.
+  The runtime's assistant panel is excluded because it is used unchanged.
+
+## The stand-in model
+
+Browser tests answer the model requests from a script, so they need no key and do not vary.
+The runtime, networks, actions, consent card and partner bridge are all real.
+
+## Not covered
+
+- Behaviour of a real model, such as whether it picks the right tool.
+- A deployed host. Run the official checker against the public addresses after deploying.
+- Safari.

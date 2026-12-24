@@ -1,0 +1,49 @@
+# Threat model
+
+**Protected:** the visitor's plan and details, their AI provider key, and the truth of
+"this organisation said this".
+
+**Untrusted:** publisher files, partner agents and their text, model output, browser
+storage, and anything typed into a form.
+
+| Threat                                  | Defence                                                | What remains                                                  |
+| --------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------- |
+| Feed edited in transit or on the host   | Signature over the whole file                          | Whoever holds the key can publish anything                    |
+| Publisher quietly rewrites the past     | Hash chain and pinned head                             | A first-time reader has nothing to compare with               |
+| Old copy replayed to hide a correction  | Pinned entry count, no cache, `validUntil`             | A correction never seen can be withheld until stale           |
+| Stolen or old key                       | Key changes need the previous key                      | A reader who has not seen a rotation still trusts the old key |
+| Publisher never records a change        | None possible                                          | Stated plainly in the interface                               |
+| Prompt injection in notices or partners | Data-not-instructions rule, confirmation, rules decide | A model may still write misleading prose                      |
+| Invisible text in a notice              | Control, direction, filler and tag characters refused  | Unusual but visible text is accepted                          |
+| Agent writes without permission         | Every write irreversible; dialog shows the arguments   | A visitor can approve without reading                         |
+| More sent than the visitor saw          | Requests over 140 characters are refused               | Covers partner requests, not the AI provider                  |
+| Private details sent to a partner       | Guard blocks name, email, phone, after normalising     | Look-alike letters and other sensitive text pass              |
+| Misleading link in a reply              | Every outside link shows its real host                 | A visitor can still follow it                                 |
+| Contact before consent                  | No third-party request on load; gate and runtime card  | The host of this site sees ordinary web requests              |
+| Script injection                        | React and `textContent`, CSP, Trusted Types            | The vendored runtime renders its own markup                   |
+| Clickjacking                            | Framing denied everywhere except `/bridge/`            | The bridge offers only public reads                           |
+| Edited or corrupt browser storage       | Validated on load; bad data set aside                  | A visitor can alter their own record                          |
+| Site posing as another                  | A followed site is named by its real address first     | Look-alike domain names                                       |
+| Hostile followed feed                   | HTTPS, no cookies or redirects, size and time limits   | It can publish falsehoods under its own name                  |
+| Supply chain                            | Lockfile, few runtime dependencies, audit in CI        | Trust in npm packages and the official runtime                |
+
+## What allowing a partner means
+
+A partner's network and bridge are its own code, run in your tab with your model. The desk
+lists only the three demo publishers. A hostile partner could receive the request text on
+its server, and the official runtime lets a network fetch public web addresses without a
+further prompt. Allow only organisations you trust with what you send them.
+
+## Keys and secrets
+
+The repository holds no secret. Demo signing keys are written to `.keys/`, which git
+ignores. The visitor's AI provider key is handled by the official runtime: it is kept in
+the browser and sent only to the chosen provider. **On `localhost` the runtime also copies it
+into a cookie**, which every local server on any port receives. Test with a key that has a
+spending limit, and delete the saved setup afterwards. Deployed HTTPS sites do not do this.
+
+## Data
+
+The desk stores its record in the visitor's browser and offers download and delete. When
+the assistant is used, the visitor's messages and whatever the agent reads from the record
+go to their AI provider; the page says so beside the chat.
