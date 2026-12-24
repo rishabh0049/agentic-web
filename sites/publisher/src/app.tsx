@@ -95,11 +95,18 @@ function App() {
             {corrections.map((c) => (
               <li key={`${c.noticeId}-${c.issuedAt}`} data-testid="correction">
                 <strong>{c.title}</strong>, {formatDate(c.issuedAt)}
-                <br />
-                <s>{c.before}</s>
-                <br />
-                {c.after ?? 'Withdrawn.'}
-                <br />
+                <div className="change">
+                  <div>
+                    <span className="label">Was</span>
+                    <p>
+                      <s>{c.before}</s>
+                    </p>
+                  </div>
+                  <div className="now">
+                    <span className="label">Now</span>
+                    <p>{c.after ?? 'Withdrawn.'}</p>
+                  </div>
+                </div>
                 <span className="muted">Why: {c.reason}</span>
               </li>
             ))}

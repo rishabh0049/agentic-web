@@ -1,4 +1,12 @@
-import { Component, StrictMode, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  Component,
+  StrictMode,
+  useCallback,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { formatDate, plural } from '../../../src/kit/dates.ts';
@@ -10,6 +18,7 @@ import type { CareDesk } from './care-desk.ts';
 import type { CareRecord } from './care-store.ts';
 import { config, desk } from './instance.ts';
 import { Plan, Receipts } from './plan.tsx';
+import { Snackbar } from './snackbar.tsx';
 import { useRun, type Run } from './use-run.ts';
 
 // site.js and site-actions.js import these from app.js, so the page has exactly one desk.
@@ -211,7 +220,7 @@ function ForgeryTest({ busy, run, target }: { busy: boolean; run: Run; target: C
   const [result, setResult] = useState('');
   return (
     <section className="card" aria-labelledby="forge-title">
-      <h2 id="forge-title">Try to fool it</h2>
+      <h2 id="forge-title">Forgery check</h2>
       <p>One demo file has a single sentence edited after it was signed. Ask Errata to read it.</p>
       <button
         type="button"
@@ -247,20 +256,21 @@ function App() {
       }),
     [setNotice],
   );
+  const dismiss = useCallback(() => setNotice(null), [setNotice]);
   const banner = summary(record);
   return (
     <>
+      {busy && <div className="progress" aria-hidden="true" />}
       <section className="hero" aria-labelledby="hero-title">
-        <h1 id="hero-title">Agents answer. Facts change. Know what to redo.</h1>
+        <h1 id="hero-title">Know when an answer you relied on changes</h1>
         <p className="lead">
-          Errata keeps a signed copy of what each organisation told you. When one of them issues a correction,
-          it shows which of your decisions no longer holds.
+          Errata saves a signed copy of what each organisation told you. If one issues a correction, you see
+          which of your plans it affects.
         </p>
         <Guide record={record} busy={busy} run={run} target={desk} />
       </section>
-      {/* Stays in view, so the outcome of a button far down the page is seen. */}
       <div className="toast" aria-live="polite">
-        {notice && <p className={`banner ${notice.kind === 'ok' ? 'good' : 'bad'}`}>{notice.text}</p>}
+        {notice && <Snackbar notice={notice} onClose={dismiss} />}
       </div>
       <div aria-live="polite">
         {desk.recovered && (

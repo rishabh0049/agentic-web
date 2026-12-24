@@ -80,30 +80,29 @@ function StepCard({ desk, step, receipt, impact, update, busy, run }: CardProps)
         <span className="chip">{STATUS_LABEL[status]}</span>
       </div>
       <p className="muted">{describeCheck(step.check)}</p>
-      <dl className="facts">
-        <dt>You were told</dt>
-        <dd>
-          {receipt.statement}{' '}
-          <span className="muted">
-            ({receipt.publisherName}, version {receipt.version})
-          </span>
-        </dd>
+      <div className="change">
+        <div>
+          <span className="label">You were told</span>
+          <p>{receipt.statement}</p>
+          <small>
+            {receipt.publisherName}, version {receipt.version}
+          </small>
+        </div>
         {update && (
-          <>
-            <dt>It now says</dt>
-            <dd>
+          <div className="now">
+            <span className="label">It now says</span>
+            <p>
               <strong>{update.retracted ? 'This notice was withdrawn.' : update.statement}</strong>
-              {update.change && (
-                <span className="muted">
-                  {' '}
-                  Why: {update.change.reason}
-                  {update.change.severity === 'urgent' ? ' (marked urgent)' : ''}
-                </span>
-              )}
-            </dd>
-          </>
+            </p>
+            {update.change && (
+              <small>
+                Why: {update.change.reason}
+                {update.change.severity === 'urgent' ? ' (marked urgent)' : ''}
+              </small>
+            )}
+          </div>
         )}
-      </dl>
+      </div>
       {impact && <p className="verdict">{impact.detail}</p>}
       {editing ? (
         <StepFields
@@ -210,7 +209,7 @@ export function Receipts({ record }: { record: CareRecord }) {
               data-testid="receipt"
             >
               <p className="eyebrow">{r.publisherName}</p>
-              <p>{r.statement}</p>
+              <p className="statement">{r.statement}</p>
               <p className="muted">
                 Version {r.version}, saved {formatDate(r.savedAt)}
                 {isSuperseded(record, r) ? ', since corrected' : ''}
