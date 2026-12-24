@@ -1,0 +1,31 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+.cache/
+# Publisher signing keys. Never commit these.
+.keys/
+.env
+.env.*
+!.env.example
+.claude/
+.cursor/
+*.log
+
+# Other secrets and local settings
+env.json
+.dev.vars
+.dev.vars.*
+*.pem
+*.p12
+*.pfx
+*.key
+*.key.json
+*.private.json
+.npmrc
+.wrangler/
+.DS_Store
+
+# Local working notes: planning and submission drafts, not part of the project
+notes/
