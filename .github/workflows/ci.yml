@@ -54,6 +54,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox
       - run: npm run test:e2e
+      # Ubuntu runners block the namespaces Chrome's sandbox needs, and the official checker
+      # never turns the sandbox off. This lasts only as long as this throwaway machine.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: npm run conformance
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
