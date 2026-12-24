@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{NAME}} (demo organisation)</title>
+    <meta name="description" content="{{TAGLINE}}" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="agent-manifest" href="agent-manifest.json" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site">
+      <div class="wrap">
+        <a class="logo" href="./"><img src="favicon.svg" alt="" />{{NAME}}</a>
+        <nav aria-label="On this page">
+          <a href="#app">Notices</a>
+          <a href="#assistant">Assistant</a>
+          <a href="{{DESK_URL}}">Errata Care Desk</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <p class="eyebrow">Demo organisation. Not a real service.</p>
+      <h1>{{NAME}}</h1>
+      <p class="lead">{{TAGLINE}}</p>
+      <div id="app">
+        <noscript><p>This page verifies its notices in your browser. Please turn on JavaScript.</p></noscript>
+      </div>
+      <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask {{NAME}}</h2>
+        <p>Try: <em>"{{SAMPLE}}"</em></p>
+        <p class="assistant-note">Your messages go to the AI provider you choose below.</p>
+        <p id="assistant-status" role="status">
+          Connecting the assistant… If this message stays, it could not load. The notices above still work.
+        </p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+    <footer class="site">
+      <div class="wrap">
+        <p>A fictional organisation used to demonstrate Errata. Open source under Apache-2.0.</p>
+      </div>
+    </footer>
+  </body>
+</html>
