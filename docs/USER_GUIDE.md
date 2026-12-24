@@ -5,6 +5,7 @@ plans a later correction breaks. The three organisations in the demo are fiction
 
 - [The one-minute walkthrough](#the-one-minute-walkthrough)
 - [Your own plan](#your-own-plan)
+- [Hearing about changes](#hearing-about-changes)
 - [The assistant](#the-assistant)
 - [Your data](#your-data)
 - [For publishers](#for-publishers)
@@ -51,8 +52,19 @@ To follow any other site that publishes an `errata.json`, paste its address and 
 **Follow**. A followed site is always shown by its real address first, whatever it calls
 itself. **Stop following** removes it and what you saved from it.
 
-Come back and press **Check for corrections** whenever it matters. Errata does not watch in
-the background.
+**Update my plan** appears when a step is broken, **Got it** when a change does not affect
+your dates, and **Undo** right after removing a step.
+
+## Hearing about changes
+
+Errata cannot message you while it is closed. Under **Don't rely on remembering**:
+
+![Calendar reminders, subscriptions and automatic checks](images/informed.png)
+
+- **Add to my calendar** saves reminders before each date and a weekly prompt to check.
+- **Subscribe** adds an organisation's calendar, so corrections appear there by themselves.
+- **Check for me automatically** reads those organisations each time you open the page. It
+  is off until you turn it on, and you can turn it off again.
 
 ## The assistant
 
@@ -78,8 +90,9 @@ not sent.
 
 ## Your data
 
-Everything stays in this browser. **Download my record** saves a copy; **Delete my record**
-removes it, along with the assistant's history and any "Always allow" choice. Your AI key is
+Everything stays in this browser. **Download my record** saves a copy; **Restore from
+a file** brings it back, confirming every saved notice with its publisher; **Delete my
+record** removes it, along with the assistant's history and any "Always allow" choice. Your AI key is
 removed separately, in **AI model settings**.
 
 ## For publishers
@@ -88,7 +101,12 @@ Each organisation page verifies its own notices and shows its corrections log.
 
 ![A publisher page with a corrected deadline in its log](images/publisher.png)
 
-To publish your own, see [the README](../README.md#publish-your-own-notices) and the
+To publish your own without a command line, open `publish.html` on the desk. Create a key,
+download it and keep it safe, add your notices, then upload `errata.json` and `errata.ics`
+to your site. To change something later, open the live file with your key.
+
+![The publishing page with a signed notice](images/publish.png)
+See also the
 [protocol](PROTOCOL.md).
 
 ## What the messages mean

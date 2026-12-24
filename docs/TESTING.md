@@ -35,5 +35,6 @@ The runtime, networks, actions, consent card and partner bridge are all real.
 ## Not covered
 
 - Behaviour of a real model, such as whether it picks the right tool.
+- Importing the calendar files into real calendar apps.
 - A deployed host. Run the official checker against the public addresses after deploying.
 - Safari.

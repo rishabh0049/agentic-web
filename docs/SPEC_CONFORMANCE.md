@@ -56,6 +56,11 @@ publisher pays for or sees a visitor's model calls.
 | Fail closed                | A feed that cannot be verified is reported, never shown as unchanged |
 | Runtime-owned confirmation | The model can propose a write; only the visitor's click runs it      |
 
+The specification allows a runtime to relax per-contact consent only on an explicit user
+choice. "Check for me automatically" is that choice: unchecked by default, confirmed in a
+dialog naming each origin, limited to reading public notice files, and revocable. It is
+remembered between visits; agent contacts still ask as before.
+
 Beyond the specification, requests to partner sites are screened for the saved name, email
 addresses and phone numbers. See the [threat model](THREAT_MODEL.md) for its limits.
 

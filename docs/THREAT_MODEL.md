@@ -25,6 +25,9 @@ storage, and anything typed into a form.
 | Edited or corrupt browser storage       | Validated on load; bad data set aside                  | A visitor can alter their own record                          |
 | Site posing as another                  | A followed site is named by its real address first     | Look-alike domain names                                       |
 | Hostile followed feed                   | HTTPS, no cookies or redirects, size and time limits   | It can publish falsehoods under its own name                  |
+| Edited restore file                     | Notices rebuilt from signed entries; no permissions in | The visitor's own dates and titles are taken as written       |
+| Calendar file altered or made up        | Unsigned by design; the desk verifies the feed         | A calendar app shows whatever the host serves                 |
+| Crafted follow link                     | Only fills in a validated address                      | The visitor may still choose to follow it                     |
 | Supply chain                            | Lockfile, few runtime dependencies, audit in CI        | Trust in npm packages and the official runtime                |
 
 ## What allowing a partner means
@@ -41,6 +44,9 @@ ignores. The visitor's AI provider key is handled by the official runtime: it is
 the browser and sent only to the chosen provider. **On `localhost` the runtime also copies it
 into a cookie**, which every local server on any port receives. Test with a key that has a
 spending limit, and delete the saved setup afterwards. Deployed HTTPS sites do not do this.
+
+The publishing page keeps the signing key in memory and in the file the publisher downloads;
+it sends nothing. Anyone holding that file can sign as that publisher.
 
 ## Data
 

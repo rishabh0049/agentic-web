@@ -18,8 +18,8 @@ Goals:
 3. Let any static site publish corrections with one file and no server.
 4. Run entirely in the browser, free, within the Open Agentic Web MVP Profile.
 
-Non-goals: background monitoring, notifications, accounts, deciding whether a publisher is
-right, and advice on benefits, health or law.
+Non-goals: server push, accounts, deciding whether a publisher is right, and advice on
+benefits, health or law. Alerts rely on calendar feeds and on checks while the page is open.
 
 ## 3. Requirements
 

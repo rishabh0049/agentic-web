@@ -64,6 +64,8 @@ interface CareRecord {
   steps: { id; title; receiptId; check; createdAt }[];
   corrections: Record<receiptId, NoticeState>; // newer versions seen, never dropped
   lastCheck: CheckReport | null;
+  watch: string[]; // origins to check without asking
+  seen: string[]; // new notices already dismissed
 }
 ```
 
@@ -111,6 +113,20 @@ also allows the desk's own reads of that publisher for the visit.
 
 The private-detail guard wraps the runtime's `requestConsent`, not its dialog hook,
 because the runtime skips the hook after "Always allow".
+
+The visitor may also turn on automatic checks. That is stored per origin and covers only the
+desk's reads of public notice files, not partner agents. It is off by default.
+
+### Restore
+
+A downloaded record may have been edited, so only the visitor's choices are read from it.
+Followed addresses are re-validated, each notice is rebuilt from the signed entry it names,
+pins only move forward, and no permission is imported.
+
+### Calendar files
+
+`feedCalendar` writes RFC 5545 from a verified feed. A deadline keeps one identifier across
+versions, so a correction moves the event. The build and the CLI write it with the feed.
 
 ## Agent actions
 

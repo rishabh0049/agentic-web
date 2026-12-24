@@ -27,6 +27,13 @@ four static agent sites, no backend, no accounts, no paid services.
 - A step is never reported as fine when the feed is offline, stale, forged or rewritten.
 - Nothing is sent to another organisation without your consent.
 
+## Hearing about a change
+
+- **Calendar feeds.** Each publisher serves `errata.ics` beside its feed. Subscribe once and
+  your calendar app picks up corrections, even if you never open the desk again.
+- **Your own dates.** Download reminders before each planned date, plus a weekly check.
+- **On opening.** If you allow it, the desk checks those organisations by itself.
+
 ## Try it in one minute
 
 No API key needed.
@@ -91,7 +98,8 @@ troubleshooting are in the [development guide](docs/DEVELOPMENT.md).
 
 ## Publish your own notices
 
-Any static site can do this. Keep the key file private.
+Any static site can do this. Open `publish.html` on the desk to create, correct and sign
+notices in the browser, or use the command line. Keep the key file private.
 
 ```sh
 npm run errata -- keygen --key my.key.json
@@ -104,7 +112,7 @@ npm run errata -- publish --feed errata.json --key my.key.json --notice closing-
 npm run errata -- sign --feed errata.json --key my.key.json
 ```
 
-Serve `errata.json` with `Access-Control-Allow-Origin: *`. To verify feeds in your own
+Both also write `errata.ics`. Serve the two files with `Access-Control-Allow-Origin: *`. To verify feeds in your own
 project, use `errata-kit.js`, which the desk build produces. The format is in
 [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
@@ -141,7 +149,9 @@ vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
 ## Limits
 
-- It checks when you ask. Nothing runs while the page is closed.
+- No server, so the desk cannot push a message while it is closed. A calendar app chooses
+  how often it refreshes; Google Calendar can take a day or more.
+- A calendar file is not signed. Treat it as a prompt to look; the desk verifies the feed.
 - It cannot know about a change a publisher never records.
 - A first visit trusts the publisher's key it sees. Later visits hold it to that key.
 - The private-detail guard finds the saved name, email addresses and phone numbers. It

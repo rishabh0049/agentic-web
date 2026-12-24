@@ -11,6 +11,9 @@ Serve it at `<site>/errata.json` with `Access-Control-Allow-Origin: *` and
 { "errata": { "feed": "./errata.json" } }
 ```
 
+A publisher should also serve `<site>/errata.ics`, a calendar made from the feed, so that
+readers can subscribe to changes. It is a convenience and carries no signature.
+
 ## Feed
 
 | Field        | Type      | Meaning                                                 |
