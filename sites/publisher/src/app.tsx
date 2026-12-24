@@ -6,6 +6,7 @@ import type { VerifiedFeed } from '../../../src/kit/feed.ts';
 import { demoDay } from '../../../src/shared/demo-calendar.ts';
 import { fetchJson } from '../../../src/shared/safe-fetch.ts';
 import type { SiteConfig } from '../../../src/shared/site-config.ts';
+import { HearAboutChanges } from './hear-about-changes.tsx';
 import { correctionsOf, readOwnFeed, type AsOf } from './publisher-data.ts';
 
 /** Replaced with the real settings by the build. */
@@ -114,6 +115,12 @@ function App() {
         )}
         {toggle}
       </section>
+      <HearAboutChanges
+        calendarUrl={
+          new URL(asOf === 'week-later' ? 'errata.week-later.ics' : 'errata.ics', document.baseURI).href
+        }
+        deskUrl={__SITE_CONFIG__.deskUrl}
+      />
       <section className="card" aria-labelledby="proof-title">
         <h2 id="proof-title">Check it yourself</h2>
         <p>

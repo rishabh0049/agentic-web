@@ -71,7 +71,8 @@
           <li>Plain rules, not an AI model, compare each correction with your dates and lists.</li>
         </ol>
         <p class="muted">
-          Errata checks when you ask. It does not run while the page is closed, and it cannot know about a
+          Errata cannot message you while this page is closed. Add your dates to your calendar, subscribe to
+          an organisation's calendar, or let Errata check each time you open it. None of these can reveal a
           change a publisher never records.
         </p>
       </section>
@@ -79,6 +80,8 @@
       <section id="publishers" class="card" aria-labelledby="publishers-heading">
         <h2 id="publishers-heading">Publish your own notices</h2>
         <p>Any static site can offer correctable notices. No server is needed.</p>
+        <p><a class="button primary" href="publish.html">Publish from your browser</a></p>
+        <p>Or use the command line:</p>
         <pre tabindex="0">
 npm run errata -- keygen --key my.key.json
 npm run errata -- init --feed errata.json --key my.key.json --id my-org --name "My Org"

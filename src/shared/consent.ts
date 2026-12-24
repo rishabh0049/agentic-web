@@ -30,6 +30,10 @@ export class ConsentGate {
     this.once.add(origin);
   }
 
+  revokeOnce(origin: string): void {
+    this.once.delete(origin);
+  }
+
   forget(): void {
     this.session.clear();
     this.once.clear();

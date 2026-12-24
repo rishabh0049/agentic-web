@@ -293,6 +293,11 @@ ul.stack {
   background: color-mix(in srgb, var(--brand-text) 16%, transparent);
   transform: scale(0.97);
 }
+a.button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
 .button.primary {
   border-color: var(--brand);
   background: var(--brand);
@@ -335,7 +340,8 @@ select {
   max-width: 100%;
 }
 input:not([type='checkbox']),
-select {
+select,
+textarea {
   width: 100%;
   min-height: 48px;
   padding: 10px 14px;
@@ -349,11 +355,13 @@ select {
   transition: border-color 0.2s var(--ease);
 }
 input:not([type='checkbox']):hover,
-select:hover {
+select:hover,
+textarea:hover {
   border-color: var(--ink);
 }
 input:not([type='checkbox']):focus,
-select:focus {
+select:focus,
+textarea:focus {
   border-color: var(--brand-text);
   outline: 2px solid var(--brand-text);
   outline-offset: -1px;
@@ -396,6 +404,10 @@ details summary {
   border-radius: 12px;
   font-weight: 500;
 }
+.banner.info {
+  color: var(--tonal-ink);
+  background: var(--tonal);
+}
 .banner.good {
   color: var(--good);
   background: var(--good-bg);
@@ -407,6 +419,42 @@ details summary {
 .banner.bad {
   color: var(--bad);
   background: var(--bad-bg);
+}
+
+textarea {
+  resize: vertical;
+}
+form.card > label {
+  margin-top: 16px;
+}
+
+/* Ways to hear about a change. */
+.informed {
+  margin-top: 16px;
+}
+.informed h3 {
+  margin: 20px 0 4px;
+  font-size: 0.95rem;
+}
+.informed h3 + p {
+  margin: 0 0 8px;
+}
+ul.links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+ul.links a {
+  display: inline-block;
+  padding: 6px 0;
+}
+code.address {
+  display: block;
+  margin-bottom: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
 }
 
 /* Snackbar: stays on screen, swipes away sideways. */

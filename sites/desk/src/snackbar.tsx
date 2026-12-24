@@ -1,19 +1,24 @@
-import { useEffect, useRef, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 
 import type { Notice } from './use-run.ts';
 
 const SUCCESS_MS = 6000;
+/** Longer when there is something to press. */
+const ACTION_MS = 10_000;
 const SWIPE_PX = 80;
 
 /** A message at the bottom of the screen. Success leaves by itself; an error waits to be read. */
 export function Snackbar({ notice, onClose }: { notice: Notice; onClose: () => void }) {
   const start = useRef<number | null>(null);
 
+  /** Not taken away while someone is on it. */
+  const [held, setHeld] = useState(false);
+
   useEffect(() => {
-    if (notice.kind !== 'ok') return;
-    const timer = setTimeout(onClose, SUCCESS_MS);
+    if (notice.kind !== 'ok' || held) return;
+    const timer = setTimeout(onClose, notice.action ? ACTION_MS : SUCCESS_MS);
     return () => clearTimeout(timer);
-  }, [notice, onClose]);
+  }, [notice, onClose, held]);
 
   const drag = (event: PointerEvent<HTMLParagraphElement>) => {
     if (start.current === null) return;
@@ -31,14 +36,34 @@ export function Snackbar({ notice, onClose }: { notice: Notice; onClose: () => v
     <p
       className={`banner ${notice.kind === 'ok' ? 'good' : 'bad'}`}
       onPointerDown={(e) => {
-        start.current = e.clientX;
+        if (!(e.target as Element).closest('button')) start.current = e.clientX;
       }}
       onPointerMove={drag}
       onPointerUp={release}
       onPointerCancel={release}
-      onPointerLeave={release}
+      onPointerEnter={() => setHeld(true)}
+      onPointerLeave={(e) => {
+        setHeld(false);
+        release(e);
+      }}
+      onFocus={() => setHeld(true)}
+      onBlur={() => setHeld(false)}
     >
       <span>{notice.text}</span>
+      {notice.action && (
+        <button
+          type="button"
+          className="button quiet"
+          // The button just pressed is gone, so the keyboard lands on the way back.
+          autoFocus
+          onClick={() => {
+            onClose();
+            notice.action?.run();
+          }}
+        >
+          {notice.action.label}
+        </button>
+      )}
       <button type="button" className="button quiet" onClick={onClose}>
         Dismiss
       </button>

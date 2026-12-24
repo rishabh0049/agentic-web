@@ -54,6 +54,26 @@ test('a publisher page', async ({ page }) => {
   await page.screenshot({ animations: 'disabled', path: image('publisher') });
 });
 
+test('ways to hear about a change', async ({ page }) => {
+  await startDemo(page);
+  await page
+    .locator('section[aria-labelledby="informed-title"]')
+    .screenshot({ animations: 'disabled', path: image('informed') });
+});
+
+test('publishing from the browser', async ({ page }) => {
+  await page.goto('/publish.html');
+  await page.getByLabel('Organisation name').fill('County Aging Office');
+  await page.getByRole('button', { name: 'Create my signing key' }).click();
+  await page.getByLabel('Title').fill('Fuel help closing date');
+  await page.getByLabel('What it says').fill('Applications close on 30 April 2027.');
+  await page.getByLabel('Closing date', { exact: true }).fill('2027-04-30');
+  await page.getByRole('button', { name: 'Sign and add' }).click();
+  await expect(page.getByTestId('own-notice')).toBeVisible();
+  await page.getByRole('button', { name: 'Dismiss' }).click();
+  await page.screenshot({ animations: 'disabled', path: image('publish') });
+});
+
 test('asking another organisation', async ({ page }) => {
   await scriptModel(page, (turn) => {
     if (turn.system.includes('You are the assistant for Wrenfield Aging Services')) {

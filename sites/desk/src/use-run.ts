@@ -7,6 +7,8 @@ import type { DeskResult } from './care-desk.ts';
 export interface Notice {
   kind: 'ok' | 'error';
   text: string;
+  /** Something the visitor can do about it, such as undo. */
+  action?: { label: string; run: () => void };
 }
 
 /** Runs one desk operation at a time and turns its result into a message. */

@@ -3,6 +3,7 @@ import {
   StrictMode,
   useCallback,
   useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
@@ -13,17 +14,21 @@ import { formatDate, plural } from '../../../src/kit/dates.ts';
 import { demoDay } from '../../../src/shared/demo-calendar.ts';
 import { keepFocus } from '../../../src/shared/focus.ts';
 import { openDialog } from '../../../src/shared/dialog.ts';
+import { download } from '../../../src/shared/download.ts';
 import { AddOwn } from './add-own.tsx';
 import type { CareDesk } from './care-desk.ts';
 import type { CareRecord } from './care-store.ts';
 import { config, desk } from './instance.ts';
 import { Plan, Receipts } from './plan.tsx';
 import { Snackbar } from './snackbar.tsx';
+import { StayInformed } from './stay-informed.tsx';
+import { flagged, useAutoCheck } from './use-auto-check.ts';
 import { useRun, type Run } from './use-run.ts';
 
 // site.js and site-actions.js import these from app.js, so the page has exactly one desk.
 export { config, consent, desk } from './instance.ts';
 
+const TITLE = document.title;
 const STAGES = ['Collect answers', 'Make a plan', 'A week passes', 'Fix what broke'];
 
 function stageOf(record: CareRecord): number {
@@ -48,12 +53,25 @@ function summary(record: CareRecord): { tone: string; text: string } | null {
       tone: 'warn',
       text: 'Some notices could not be confirmed as current. Do not assume nothing changed.',
     };
+  if (report.unread?.length)
+    return {
+      tone: 'warn',
+      text: `Not checked this time: ${report.unread.join(', ')}. Check for corrections to include them.`,
+    };
   if (count('review') > 0) return { tone: 'warn', text: 'Something changed. Please read it.' };
   if (unchecked > 0) return { tone: 'warn', text: `${plural(unchecked, 'step')} not checked yet.` };
   if (Object.keys(record.corrections).length > 0)
     return { tone: 'good', text: 'Some notices changed, and your plan still works.' };
   return { tone: 'good', text: 'No corrections. Your plan rests on current notices.' };
 }
+
+const localTime = (iso: string) =>
+  new Date(iso).toLocaleString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 
 /** Ask before replacing anything the visitor saved. */
 async function confirmLoss(record: CareRecord, title: string, button: string): Promise<boolean> {
@@ -82,20 +100,27 @@ function Guide({
   target: CareDesk;
 }) {
   const stage = stageOf(record);
-  const waitingForWeek = record.phase === 'now';
+  // The time jump belongs to the fictional organisations. A plan of real ones has no such button.
+  const demo = new Set<string>(config.publishers.map((p) => p.key));
+  const usesDemo = record.steps.some((s) =>
+    record.receipts.some((r) => r.id === s.receiptId && demo.has(r.publisherKey)),
+  );
+  const waitingForWeek = record.phase === 'now' && usesDemo;
   return (
     <div className="guide">
-      <ol className="stages" aria-label="Demo progress">
-        {STAGES.map((label, index) => (
-          <li
-            key={label}
-            aria-current={index === stage ? 'step' : undefined}
-            className={index < stage ? 'done' : ''}
-          >
-            {label}
-          </li>
-        ))}
-      </ol>
+      {(record.steps.length === 0 || usesDemo) && (
+        <ol className="stages" aria-label="Demo progress">
+          {STAGES.map((label, index) => (
+            <li
+              key={label}
+              aria-current={index === stage ? 'step' : undefined}
+              className={index < stage ? 'done' : ''}
+            >
+              {label}
+            </li>
+          ))}
+        </ol>
+      )}
       <div className="row">
         {record.steps.length === 0 && (
           <button
@@ -116,7 +141,7 @@ function Guide({
             Start the 1-minute demo
           </button>
         )}
-        {record.steps.length > 0 && waitingForWeek && (
+        {waitingForWeek && (
           <button
             type="button"
             className="button primary large"
@@ -164,15 +189,34 @@ function Guide({
   );
 }
 
-function download(name: string, text: string): void {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(link.href);
-}
-
-function PrivacyCard({ record, target }: { record: CareRecord; target: CareDesk }) {
+function PrivacyCard({
+  record,
+  target,
+  busy,
+  run,
+}: {
+  record: CareRecord;
+  target: CareDesk;
+  busy: boolean;
+  run: Run;
+}) {
+  const picker = useRef<HTMLInputElement>(null);
+  const restore = async (file: File) => {
+    if (!(await confirmLoss(record, 'Replace your record with this file?', 'Restore the file'))) return;
+    // Larger than any record: not read into memory at all.
+    const text = file.size > 2_000_000 ? '' : await file.text();
+    await run(
+      () => target.restore(text),
+      ({ steps, skipped, problems }) =>
+        [
+          `Restored ${plural(steps, 'step')}.`,
+          skipped > 0 ? `${plural(skipped, 'saved notice')} could not be confirmed.` : '',
+          ...problems,
+        ]
+          .filter(Boolean)
+          .join(' '),
+    );
+  };
   const erase = async () => {
     const answer = await openDialog({
       title: 'Delete your whole record?',
@@ -208,6 +252,22 @@ function PrivacyCard({ record, target }: { record: CareRecord; target: CareDesk 
         >
           Download my record
         </button>
+        <button type="button" className="button" disabled={busy} onClick={() => picker.current?.click()}>
+          Restore from a file
+        </button>
+        <input
+          ref={picker}
+          type="file"
+          accept=".json,application/json"
+          aria-label="Record file to restore"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            // Cleared, so that choosing the same file again is noticed.
+            e.target.value = '';
+            if (file) void restore(file);
+          }}
+        />
         <button type="button" className="button quiet" onClick={() => void erase()}>
           Delete my record
         </button>
@@ -257,6 +317,16 @@ function App() {
     [setNotice],
   );
   const dismiss = useCallback(() => setNotice(null), [setNotice]);
+  const announce = useCallback(
+    () => setNotice({ kind: 'error', text: 'Something in your plan changed. See the marked steps.' }),
+    [setNotice],
+  );
+  useAutoCheck(desk, record.watch.length > 0, announce);
+  // Shown on the tab, so a change noticed in the background is seen.
+  const waiting = flagged(record).length;
+  useEffect(() => {
+    document.title = waiting > 0 ? `(${waiting}) ${TITLE}` : TITLE;
+  }, [waiting]);
   const banner = summary(record);
   return (
     <>
@@ -270,7 +340,7 @@ function App() {
         <Guide record={record} busy={busy} run={run} target={desk} />
       </section>
       <div className="toast" aria-live="polite">
-        {notice && <Snackbar notice={notice} onClose={dismiss} />}
+        {notice && <Snackbar key={notice.text} notice={notice} onClose={dismiss} />}
       </div>
       <div aria-live="polite">
         {desk.recovered && (
@@ -287,11 +357,26 @@ function App() {
           </p>
         )}
         {banner && record.lastCheck && (
-          <p className="muted">Last checked {formatDate(record.lastCheck.checkedAt)}.</p>
+          <p className="muted">Last checked {localTime(record.lastCheck.checkedAt)}, your time.</p>
         )}
         {record.lastCheck?.problems.map((p) => (
           <p key={p.publisherName} className="banner warn">
             {p.message}
+          </p>
+        ))}
+        {record.lastCheck?.news?.map((n) => (
+          <p key={n.id} className="banner info">
+            <span>
+              New from {n.publisherName}: {n.statement}
+            </span>
+            <button
+              type="button"
+              className="button quiet"
+              aria-label={`Dismiss: ${n.title}`}
+              onClick={() => desk.dismissNews(n.id)}
+            >
+              Dismiss
+            </button>
           </p>
         ))}
         {record.lastCheck?.stale.map((name) => (
@@ -301,13 +386,16 @@ function App() {
         ))}
       </div>
       <div className="columns">
-        <Plan desk={desk} record={record} busy={busy} run={run} />
+        <div>
+          <Plan desk={desk} record={record} busy={busy} run={run} setNotice={setNotice} />
+          <StayInformed desk={desk} record={record} setNotice={setNotice} />
+        </div>
         <Receipts record={record} />
       </div>
       <div className="columns">
         <AddOwn key={era} desk={desk} record={record} busy={busy} run={run} />
         <div className="stack">
-          <PrivacyCard record={record} target={desk} />
+          <PrivacyCard record={record} target={desk} busy={busy} run={run} />
           <ForgeryTest busy={busy} run={run} target={desk} />
         </div>
       </div>

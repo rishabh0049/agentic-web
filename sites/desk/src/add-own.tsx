@@ -1,10 +1,23 @@
-import { useState, type SyntheticEvent } from 'react';
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 
 import type { VerifiedFeed } from '../../../src/kit/feed.ts';
+import { openDialog } from '../../../src/shared/dialog.ts';
+import { parseSiteBase } from '../../../src/shared/safe-fetch.ts';
 import type { CareDesk, PublisherRef } from './care-desk.ts';
 import type { CareRecord, Receipt } from './care-store.ts';
 import { StepFields, type StepValues } from './step-fields.tsx';
 import type { Run } from './use-run.ts';
+
+/** The address in a "#follow=" link, or an empty string. */
+function linkedSite(hash: string): string {
+  if (!hash.startsWith('#follow=')) return '';
+  try {
+    const parsed = parseSiteBase(decodeURIComponent(hash.slice('#follow='.length)));
+    return parsed.success ? parsed.data : '';
+  } catch {
+    return '';
+  }
+}
 
 export function AddOwn({
   desk,
@@ -18,10 +31,25 @@ export function AddOwn({
   run: Run;
 }) {
   const publishers = desk.publishers();
-  const [selected, setSelected] = useState(publishers[0]?.key ?? '');
+  // A publisher's page can link here with its address filled in. Nothing is contacted yet.
+  const [linked] = useState(() => linkedSite(location.hash));
+  const known = publishers.find((p) => p.base === linked);
+  const [selected, setSelected] = useState(known?.key ?? publishers[0]?.key ?? '');
   const [listing, setListing] = useState<{ publisher: PublisherRef; feed: VerifiedFeed } | null>(null);
   const [planning, setPlanning] = useState<Receipt | null>(null);
-  const [address, setAddress] = useState('');
+  const [address, setAddress] = useState(linked && !known ? linked : '');
+  const section = useRef<HTMLElement>(null);
+
+  const followedLink = useRef(false);
+
+  useEffect(() => {
+    // Once only, or every later render would pull the page and the focus back here.
+    if (!linked || followedLink.current) return;
+    followedLink.current = true;
+    section.current?.scrollIntoView();
+    section.current?.querySelector<HTMLElement>(known ? 'select' : 'input[type="url"]')?.focus();
+    history.replaceState(null, '', location.pathname);
+  }, [linked, known]);
 
   const read = (key: string) =>
     void run(async () => {
@@ -37,7 +65,8 @@ export function AddOwn({
         const result = await desk.followSite(address);
         if (result.success) {
           setSelected(result.data.key);
-          setListing(null);
+          setPlanning(null);
+          setListing(desk.alreadyRead(result.data.key));
           setAddress('');
         }
         return result;
@@ -61,8 +90,26 @@ export function AddOwn({
     ).then((done) => done && setPlanning(null));
   };
 
+  const stopFollowing = async (key: string, name: string) => {
+    if (record.receipts.some((r) => r.publisherKey === key)) {
+      const answer = await openDialog({
+        title: 'Stop following this site?',
+        message: `The steps and saved notices from ${name} are removed with it.`,
+        buttons: [
+          { label: 'Stop following', value: 'yes', primary: true },
+          { label: 'Keep it', value: 'no' },
+        ],
+      });
+      if (answer !== 'yes') return;
+    }
+    desk.unfollow(key);
+    setSelected(publishers[0]?.key ?? '');
+    setListing(null);
+    setPlanning(null);
+  };
+
   return (
-    <section className="card" aria-labelledby="own-title">
+    <section ref={section} className="card" aria-labelledby="own-title">
       <h2 id="own-title">Add your own</h2>
       <div className="row">
         <label>
@@ -159,12 +206,7 @@ export function AddOwn({
                 className="button quiet"
                 disabled={busy}
                 aria-label={`Stop following ${f.name}`}
-                onClick={() => {
-                  desk.unfollow(f.key);
-                  setSelected(publishers[0]?.key ?? '');
-                  setListing(null);
-                  setPlanning(null);
-                }}
+                onClick={() => void stopFollowing(f.key, f.name)}
               >
                 Stop following
               </button>

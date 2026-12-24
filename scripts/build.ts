@@ -12,6 +12,8 @@ import { pathToFileURL } from 'node:url';
 
 import { build, type BuildOptions, type Plugin } from 'esbuild';
 
+import { feedCalendar } from '../src/kit/calendar.ts';
+import { verifyFeed } from '../src/kit/feed.ts';
 import { headerRules, renderHeaders } from './headers.ts';
 import {
   baseUrls,
@@ -37,6 +39,18 @@ const DESK_ACTIONS = [
 ];
 const PUBLISHER_ACTIONS = ['get_notices', 'get_corrections'];
 const FEEDS = ['errata.json', 'errata.week-later.json', 'errata.forged.json'];
+/** The feeds that also get a calendar. The forged one is only there to be refused. */
+const CALENDARS = ['errata', 'errata.week-later'];
+
+async function buildCalendars(env: EnvName, info: PublisherInfo, out: string): Promise<void> {
+  for (const name of CALENDARS) {
+    const file = source('publisher/feeds', info.key, `${name}.json`);
+    const feed = await verifyFeed(JSON.parse(await readFile(file, 'utf8')) as unknown);
+    if (!feed.success) throw new Error(`[build] ${info.key} ${name}.json: ${feed.error}`);
+    const calendar = feedCalendar(feed.data, { name: `${info.name} (demo)`, url: baseUrls(env)[info.key] });
+    await writeFile(path.join(out, `${name}.ics`), calendar);
+  }
+}
 
 interface Network {
   metadata: { description: string; sample_queries: string[] };
@@ -231,6 +245,8 @@ async function buildDesk(env: EnvName, out: string): Promise<void> {
   await writeCommon(out, DESK_NETWORK, html);
   await writeFile(path.join(out, `${DESK_NETWORK}.hocon`), hocon);
 
+  await cp(source('desk/publish.html'), path.join(out, 'publish.html'));
+  await bundle(env, source('desk/src/publish.tsx'), path.join(out, 'publish.js'));
   await bundle(env, source('desk/src/app.tsx'), path.join(out, 'app.js'));
   await bundle(env, source('desk/src/site.ts'), path.join(out, 'site.js'), [sharedInstance]);
   await bundle(env, source('desk/src/site-actions.ts'), path.join(out, 'site-actions.js'), [sharedInstance]);
@@ -273,6 +289,7 @@ async function buildPublisher(env: EnvName, info: PublisherInfo, out: string): P
   await writeCommon(out, info.network, html);
   await writeFile(path.join(out, `${info.network}.hocon`), hocon);
   for (const feed of FEEDS) await cp(source('publisher/feeds', info.key, feed), path.join(out, feed));
+  await buildCalendars(env, info, out);
 
   await bundle(env, source('publisher/src/app.tsx'), path.join(out, 'app.js'));
   await bundle(env, source('publisher/src/site.ts'), path.join(out, 'site.js'));
@@ -292,7 +309,7 @@ async function buildPublisher(env: EnvName, info: PublisherInfo, out: string): P
     }),
   );
   buildNetwork(out, info.network);
-  await writeHosting(out, info.network, FEEDS, []);
+  await writeHosting(out, info.network, [...FEEDS, ...CALENDARS.map((name) => `${name}.ics`)], []);
 }
 
 export async function buildSites(env: EnvName): Promise<Record<SiteKey, string>> {

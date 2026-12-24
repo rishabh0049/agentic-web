@@ -39,6 +39,10 @@ export interface CheckReport {
   /** Publishers that could not be verified. Their steps are never reported as fine. */
   problems: { publisherName: string; message: string }[];
   stale: string[];
+  /** Organisations an automatic check did not read, so their results are older. */
+  unread?: string[];
+  /** Notices published after the visitor first saved something from that organisation. */
+  news?: { id: string; publisherName: string; title: string; statement: string }[];
 }
 
 export interface FollowedSite {
@@ -58,6 +62,10 @@ export interface CareRecord {
   /** Newer versions seen for saved notices, by receipt id. A failed read never erases one. */
   corrections: Record<string, NoticeState>;
   lastCheck: CheckReport | null;
+  /** Origins the visitor chose to have checked whenever the page is opened. */
+  watch: string[];
+  /** New notices the visitor has already dismissed. */
+  seen: string[];
 }
 
 export function emptyRecord(): CareRecord {
@@ -71,6 +79,8 @@ export function emptyRecord(): CareRecord {
     steps: [],
     corrections: {},
     lastCheck: null,
+    watch: [],
+    seen: [],
   };
 }
 
@@ -148,7 +158,13 @@ function isReport(value: unknown): boolean {
       Array.isArray(value.problems) &&
       value.problems.every((x) => isPlainObject(x) && isText(x.publisherName) && isText(x.message)) &&
       Array.isArray(value.stale) &&
-      value.stale.every(isText))
+      value.stale.every(isText) &&
+      (value.unread === undefined || (Array.isArray(value.unread) && value.unread.every(isText))) &&
+      (value.news === undefined ||
+        (Array.isArray(value.news) &&
+          value.news.every(
+            (x) => isPlainObject(x) && [x.id, x.publisherName, x.title, x.statement].every(isText),
+          ))))
   );
 }
 
@@ -179,7 +195,8 @@ export function isCareRecord(value: unknown): value is CareRecord {
     value.steps.every(isStep) &&
     isPlainObject(value.corrections) &&
     Object.values(value.corrections).every(isCorrection) &&
-    isReport(value.lastCheck)
+    isReport(value.lastCheck) &&
+    [value.watch, value.seen].every((x) => x === undefined || (Array.isArray(x) && x.every(isText)))
   );
 }
 
@@ -232,7 +249,8 @@ export class RecordStore {
       raw = this.storage.getItem(STORAGE_KEY);
       if (raw === null) return { record: emptyRecord(), recovered: false };
       const parsed = JSON.parse(raw) as unknown;
-      if (isCareRecord(parsed)) return { record: parsed, recovered: false };
+      // Records saved by an earlier version lack the newer fields.
+      if (isCareRecord(parsed)) return { record: { ...emptyRecord(), ...parsed }, recovered: false };
     } catch (error) {
       logError('RecordStore.load', 'saved record is unreadable', { error: errorText(error) });
     }

@@ -6,7 +6,7 @@ import type { NoticeState } from '../../../src/kit/feed.ts';
 import type { CareDesk } from './care-desk.ts';
 import type { CareRecord, Receipt, Step } from './care-store.ts';
 import { StepFields, type StepValues } from './step-fields.tsx';
-import type { Run } from './use-run.ts';
+import type { Notice, Run } from './use-run.ts';
 
 const STATUS_LABEL: Record<ImpactStatus | 'planned', string> = {
   planned: 'Planned',
@@ -58,15 +58,34 @@ interface CardProps {
   update: NoticeState | undefined;
   busy: boolean;
   run: Run;
+  setNotice: (notice: Notice) => void;
 }
 
-function StepCard({ desk, step, receipt, impact, update, busy, run }: CardProps) {
+function StepCard({ desk, step, receipt, impact, update, busy, run, setNotice }: CardProps) {
   const [editing, setEditing] = useState(false);
   const status = impact?.status ?? 'planned';
-  const needsAction = status === 'action-needed' || status === 'review';
+  const readOnly = status === 'still-ok' || status === 'review';
   // The update form is shaped by the newest text, when one is known.
   const latest: Receipt | undefined = update && { ...receipt, ...update };
   const { today } = desk.calendarFor(receipt.publisherKey);
+  const newest = latest ?? receipt;
+  // No date can satisfy a deadline that has gone.
+  const closed = newest.kind === 'deadline' && newest.value.date < today;
+  const remove = () => {
+    const removed = desk.removeStep(step.id);
+    if (!removed) return;
+    setNotice({
+      kind: 'ok',
+      text: 'Step removed.',
+      action: {
+        label: 'Undo',
+        run: () => {
+          if (!desk.restoreStep(removed))
+            setNotice({ kind: 'error', text: 'Your record changed, so that cannot be undone.' });
+        },
+      },
+    });
+  };
   const submit = (values: StepValues) =>
     void run(
       () => desk.updateStep(step.id, values),
@@ -120,9 +139,20 @@ function StepCard({ desk, step, receipt, impact, update, busy, run }: CardProps)
         </StepFields>
       ) : (
         <div className="row">
-          {needsAction && (
+          {status === 'action-needed' && !closed && (
             <button type="button" className="button primary" disabled={busy} onClick={() => setEditing(true)}>
               Update my plan
+            </button>
+          )}
+          {readOnly && (
+            <button
+              type="button"
+              className="button"
+              disabled={busy}
+              aria-label={`Got it: ${step.title}`}
+              onClick={() => void run(() => desk.acknowledge(step.id))}
+            >
+              Got it
             </button>
           )}
           <button
@@ -130,7 +160,7 @@ function StepCard({ desk, step, receipt, impact, update, busy, run }: CardProps)
             className="button quiet"
             disabled={busy}
             aria-label={`Remove step: ${step.title}`}
-            onClick={() => desk.removeStep(step.id)}
+            onClick={remove}
           >
             Remove
           </button>
@@ -145,11 +175,13 @@ export function Plan({
   record,
   busy,
   run,
+  setNotice,
 }: {
   desk: CareDesk;
   record: CareRecord;
   busy: boolean;
   run: Run;
+  setNotice: (notice: Notice) => void;
 }) {
   return (
     <section aria-labelledby="plan-title">
@@ -171,6 +203,7 @@ export function Plan({
                   update={record.corrections[receipt.id]}
                   busy={busy}
                   run={run}
+                  setNotice={setNotice}
                 />
               )
             );
