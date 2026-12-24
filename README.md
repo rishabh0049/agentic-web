@@ -19,18 +19,13 @@ four static agent sites, no backend, no accounts, no paid services.
 **[User guide](docs/USER_GUIDE.md)** · **[Development](docs/DEVELOPMENT.md)** ·
 **[Design](docs/HLD.md)** · **[Protocol](docs/PROTOCOL.md)**
 
-## What makes it different
+## How it behaves
 
-Most agent sites help you get an answer. Errata is about what happens after you act on it.
-
-| Idea                        | In practice                                                     |
-| --------------------------- | --------------------------------------------------------------- |
-| Corrections reach decisions | Each saved answer is tied to the step it supports               |
-| Signed data, not model text | A receipt can only come from a publisher's signed, chained feed |
-| Rules decide what broke     | Same inputs, same result, with no model and no key              |
-| Never a false "all clear"   | Offline, stale, forged or rewritten is reported as unverifiable |
-| You see what leaves         | Consent first; requests you cannot read in full are not sent    |
-| Anyone can publish          | One static file and a command line tool                         |
+- Each saved answer is tied to the step it supports, so a correction points at a decision.
+- Receipts come only from a publisher's signed, chained feed, never from model text.
+- Fixed rules decide what broke. No model or API key is needed.
+- A step is never reported as fine when the feed is offline, stale, forged or rewritten.
+- Nothing is sent to another organisation without your consent.
 
 ## Try it in one minute
 

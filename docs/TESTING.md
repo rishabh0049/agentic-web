@@ -8,8 +8,8 @@
 | Browser     | `npm run test:e2e`      | Four real origins, production headers, two engines       |
 | Conformance | `npm run conformance`   | The official checker, pinned to one commit               |
 
-`security-regressions.test.ts` and `review-regressions.test.ts` hold one test for each
-defect found in review.
+`security.test.ts` covers what must never leave the browser or be trusted.
+`state-integrity.test.ts` checks that results never outlive what they rest on.
 
 `npm run check` runs everything but conformance, which downloads the checker on first use.
 
