@@ -1,0 +1,17 @@
+Errata
+Licensed under the Apache License, Version 2.0.
+
+This repository includes the following third-party work.
+
+vendor/agentify-website
+  The browser runtime, templates and build scripts of the agentify-website skill from
+  https://github.com/cognizant-ai-labs/agentic-web (commit 6d14439), whose runtime is a
+  modified copy of https://github.com/cognizant-ai-lab/nsdeploy (commit 53a787c).
+  Apache License 2.0. Copied unchanged; see vendor/agentify-website/runtime/LICENSE.txt
+  and README.md for upstream modifications.
+
+sites/shared/assistant-theme.css
+  Styles the assistant; vendor/agentify-website/templates/assistant.css is included in the
+  built stylesheet. Apache License 2.0.
+
+React and React DOM (https://react.dev), MIT License, are bundled into the built sites.
