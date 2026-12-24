@@ -1,4 +1,4 @@
-/** One test for each way an earlier version could show a result that was no longer true. */
+/** A result must never be shown once it is no longer true. */
 import { mkdtemp, readFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -171,7 +171,7 @@ describe('private-detail guard', () => {
   });
 });
 
-describe('second review: state stays true', () => {
+describe('state stays true', () => {
   let libraryKey: PrivateKeyJwk;
 
   async function follow() {
@@ -288,7 +288,7 @@ describe('second review: state stays true', () => {
   });
 });
 
-describe('second review: tools and filters', () => {
+describe('tools and filters', () => {
   it.each(['Can you help my brother?', 'Is it open in May?', 'Will it close 12/03/2027 - 14/03/2027?'])(
     'lets ordinary words through: %s',
     (text) => {

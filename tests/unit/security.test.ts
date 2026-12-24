@@ -1,4 +1,4 @@
-/** One test for each way an audit got around a promise, and for the demo outliving its dates. */
+/** What must never leave the browser or be trusted, and a demo that does not expire. */
 import { describe, expect, it, vi } from 'vitest';
 
 import { headerRules, headersFor, parseHeaders, renderHeaders } from '../../scripts/headers.ts';
