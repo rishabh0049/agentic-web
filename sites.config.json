@@ -1,0 +1,20 @@
+{
+  "router": "https://api.otari.ai/api/v1",
+  "model": "alibaba/qwen3.8-flash",
+  "repositoryUrl": "https://github.com/rishabh0049/agentic-web/",
+  "demoDate": "2026-12-20",
+  "environments": {
+    "local": {
+      "desk": "http://localhost:4170",
+      "benefits": "http://127.0.0.1:4171",
+      "clinic": "http://127.0.0.1:4172",
+      "transit": "http://127.0.0.1:4173"
+    },
+    "production": {
+      "desk": "https://errata-desk.pages.dev",
+      "benefits": "https://errata-wrenfield-aging.pages.dev",
+      "clinic": "https://errata-cedar-grove.pages.dev",
+      "transit": "https://errata-dial-a-ride.pages.dev"
+    }
+  }
+}
