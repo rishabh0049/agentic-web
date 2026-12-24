@@ -1,0 +1,50 @@
+{
+  "errata": "1",
+  "publisher": {
+    "id": "cedar-grove-clinic",
+    "name": "Cedar Grove Family Clinic"
+  },
+  "key": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "sIWhbuSvN3bm9cRyvXL2dxlPyEaFGZRpz8CEmS2VtgI",
+    "y": "24JZeOV9bvXx3chdqP2oBHSKcROz9e1dk3i7fx9EUZo"
+  },
+  "issuedAt": "2026-12-20T09:00:00.000Z",
+  "validUntil": "2027-07-08T09:00:00.000Z",
+  "entries": [
+    {
+      "type": "publish",
+      "noticeId": "visit-documents",
+      "title": "What to bring to a first visit",
+      "statement": "Bring a photo ID, the insurance card and a current medication list. (edited by someone else)",
+      "kind": "required-items",
+      "value": {
+        "items": [
+          "Photo ID",
+          "Insurance card",
+          "Medication list"
+        ]
+      },
+      "sequence": 1,
+      "issuedAt": "2026-12-20T09:00:00.000Z",
+      "previousHash": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "hash": "sha256-aJH37oas9ZgZKOTvnXx9joX0xMwNSg-fVyj1oh42xw4"
+    },
+    {
+      "type": "publish",
+      "noticeId": "refill-notice",
+      "title": "Notice for repeat prescriptions",
+      "statement": "Ask for a repeat prescription at least 5 days before you need it.",
+      "kind": "lead-time",
+      "value": {
+        "days": 5
+      },
+      "sequence": 2,
+      "issuedAt": "2026-12-20T09:00:00.000Z",
+      "previousHash": "sha256-aJH37oas9ZgZKOTvnXx9joX0xMwNSg-fVyj1oh42xw4",
+      "hash": "sha256-BBcPGs3os0E1qk2kZCOPf-D6OkUSqovu-rdo9U4ORk8"
+    }
+  ],
+  "signature": "_nliWZz-n1vvG25_QZDpBEsSGLPXeyEXrtmvwPwK8k5kl8n3vKoH-HGpTNA4qC9MXDvDvdmGqP847oJegxoGRQ"
+}

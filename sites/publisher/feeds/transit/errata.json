@@ -1,0 +1,44 @@
+{
+  "errata": "1",
+  "publisher": {
+    "id": "wrenfield-dial-a-ride",
+    "name": "Wrenfield Dial-a-Ride"
+  },
+  "key": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "R8wB4jwSnouwSYt533DOP-isKTH-zcyeD2zL2tiBqDw",
+    "y": "spqX8P29gROjRP3cO_juPf7z7KP5z-ZD25VX1_rRyPM"
+  },
+  "issuedAt": "2026-12-20T09:00:00.000Z",
+  "validUntil": "2027-07-08T09:00:00.000Z",
+  "entries": [
+    {
+      "type": "publish",
+      "noticeId": "ride-booking-notice",
+      "title": "Notice needed to book a ride",
+      "statement": "Book a door-to-door ride at least 2 days ahead.",
+      "kind": "lead-time",
+      "value": {
+        "days": 2
+      },
+      "sequence": 1,
+      "issuedAt": "2026-12-20T09:00:00.000Z",
+      "previousHash": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "hash": "sha256-cdr2vgddZ497wEEywmxMXlPwKlp6owF4hwljSOUGDgo"
+    },
+    {
+      "type": "publish",
+      "noticeId": "service-area",
+      "title": "Service area",
+      "statement": "Rides are offered within the Wrenfield town limits.",
+      "kind": "text",
+      "value": {},
+      "sequence": 2,
+      "issuedAt": "2026-12-20T09:00:00.000Z",
+      "previousHash": "sha256-cdr2vgddZ497wEEywmxMXlPwKlp6owF4hwljSOUGDgo",
+      "hash": "sha256-hkRO-haWFy8YKNHaLJQLvewKSP4x8X3r0E5MjUzzfow"
+    }
+  ],
+  "signature": "LzRWxXY4GtfHi_mqHJPnipJTAHFk6a7wD01Vx0ftDReFPJNgIddUiRqDMxpDdz_lYHf35yMBvB_o8djuV9kY6w"
+}

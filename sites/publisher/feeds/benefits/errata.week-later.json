@@ -1,0 +1,60 @@
+{
+  "errata": "1",
+  "publisher": {
+    "id": "wrenfield-aging",
+    "name": "Wrenfield Aging Services"
+  },
+  "key": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "Hn98h4d67py2Hmi8d2eUOqUozKwb4M3sb9MzabKhFSQ",
+    "y": "qZ97G1GrTCjS1gHgEvdBChgzEo7hOysAk-6nNcY-Lis"
+  },
+  "issuedAt": "2026-12-21T09:00:00.000Z",
+  "validUntil": "2027-07-09T09:00:00.000Z",
+  "entries": [
+    {
+      "type": "publish",
+      "noticeId": "application-deadline",
+      "title": "Home support application deadline",
+      "statement": "Applications for the home support grant close on 26 March 2027.",
+      "kind": "deadline",
+      "value": {
+        "date": "2027-03-26"
+      },
+      "sequence": 1,
+      "issuedAt": "2026-12-20T09:00:00.000Z",
+      "previousHash": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "hash": "sha256-0O2xnYRuRYC-HwAM8x4qmtU8YI_eICUkX2q7MyN46yk"
+    },
+    {
+      "type": "publish",
+      "noticeId": "office-hours",
+      "title": "Walk-in office hours",
+      "statement": "The office takes walk-ins on weekdays from 9:00 to 16:00.",
+      "kind": "text",
+      "value": {},
+      "sequence": 2,
+      "issuedAt": "2026-12-20T09:00:00.000Z",
+      "previousHash": "sha256-0O2xnYRuRYC-HwAM8x4qmtU8YI_eICUkX2q7MyN46yk",
+      "hash": "sha256-pM3_zHgQfLtd-QAIkqZnlACU5B65newZmIpEVjBObFE"
+    },
+    {
+      "type": "correct",
+      "noticeId": "application-deadline",
+      "title": "Home support application deadline",
+      "statement": "Applications for the home support grant now close on 5 March 2027.",
+      "kind": "deadline",
+      "value": {
+        "date": "2027-03-05"
+      },
+      "reason": "The county funding round now closes three weeks earlier.",
+      "severity": "urgent",
+      "sequence": 3,
+      "issuedAt": "2026-12-21T09:00:00.000Z",
+      "previousHash": "sha256-pM3_zHgQfLtd-QAIkqZnlACU5B65newZmIpEVjBObFE",
+      "hash": "sha256-P-RoHzQBMRHDobEGI9uS-XD3wj1x_yjPLppxV2g_9Eo"
+    }
+  ],
+  "signature": "aSikRydKW8Nf4vjQifzx6CWAe6MQ4l125_U5r59zEcBUkEV4IHZsqqEsq-U9O-6snLwWcJoRCSU4GgKo9UagCw"
+}
