@@ -150,7 +150,7 @@ function manifest(input: ManifestInput) {
       available: false,
       reason: 'This is a static bundle; a public MCP facade requires an application host.',
     },
-    theme: { primary: '#1f5f5b' },
+    theme: { primary: '#0b57d0' },
     linking: {
       protocol: 'nsdeploy-link/v1',
       exports: [

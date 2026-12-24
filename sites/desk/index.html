@@ -3,7 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Errata Care Desk: recall notices for what agents told you</title>
+    <meta name="theme-color" content="#f8fafd" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111314" media="(prefers-color-scheme: dark)" />
+    <title>Errata Care Desk: know when an answer changes</title>
     <meta
       name="description"
       content="Errata keeps signed copies of what organisations told you and shows which decisions a correction breaks."
@@ -18,7 +20,7 @@
     <a class="skip" href="#main">Skip to content</a>
     <header class="site">
       <div class="wrap">
-        <a class="logo" href="./"><img src="favicon.svg" alt="" />Errata Care Desk</a>
+        <a class="logo" href="./"><img src="favicon.svg" alt="" /><span>Errata Care Desk</span></a>
         <nav aria-label="On this page">
           <a href="#app">Your plan</a>
           <a href="#assistant">Assistant</a>
@@ -75,7 +77,7 @@
       </section>
 
       <section id="publishers" class="card" aria-labelledby="publishers-heading">
-        <h2 id="publishers-heading">For publishers: one file</h2>
+        <h2 id="publishers-heading">Publish your own notices</h2>
         <p>Any static site can offer correctable notices. No server is needed.</p>
         <pre tabindex="0">
 npm run errata -- keygen --key my.key.json
