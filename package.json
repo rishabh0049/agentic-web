@@ -23,7 +23,8 @@
     "conformance": "node scripts/conformance.ts",
     "check": "npm run typecheck && npm run lint && npm run test:coverage && npm run build && npm run test:e2e",
     "bench": "node scripts/build.ts --env production && node scripts/bench.ts",
-    "screenshots": "playwright test -c playwright.screenshots.config.ts"
+    "screenshots": "playwright test -c playwright.screenshots.config.ts",
+    "smoke": "playwright test -c playwright.smoke.config.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

@@ -26,6 +26,7 @@
     "tests",
     "vitest.config.ts",
     "playwright.config.ts",
-    "playwright.screenshots.config.ts"
+    "playwright.screenshots.config.ts",
+    "playwright.smoke.config.ts"
   ]
 }

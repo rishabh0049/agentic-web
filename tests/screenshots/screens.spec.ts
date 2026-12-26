@@ -1,8 +1,14 @@
 /** Regenerates docs/images, so that the guide never shows a page that no longer exists. */
+import type { Page } from '@playwright/test';
+
 import { dialog, expect, PUBLISHER, startDemo, steps, test, weekLater } from '../e2e/fixtures.ts';
 import { chat, connect, once, say, scriptModel } from '../e2e/model.ts';
 
 const image = (name: string) => `docs/images/${name}.png`;
+
+/** The assistant loads after the page; a deployed site takes a moment longer. */
+const assistantReady = (page: Page) =>
+  expect(page.locator('#assistant-status')).not.toContainText('Connecting');
 
 test.use({ viewport: { width: 1440, height: 900 }, colorScheme: 'light' });
 
@@ -14,6 +20,7 @@ test.beforeEach(async ({ page }) => {
 test('the walkthrough', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Start the 1-minute demo' })).toBeVisible();
+  await assistantReady(page);
   await page.screenshot({ animations: 'disabled', path: image('start') });
 
   await page.getByRole('button', { name: 'Start the 1-minute demo' }).click();
@@ -49,7 +56,7 @@ test('the walkthrough', async ({ page }) => {
 test('an organisation website, and a correction to what was sent', async ({ page }) => {
   await page.goto(PUBLISHER.benefits);
   await expect(page.getByTestId('verified')).toBeVisible();
-  await expect(page.locator('#assistant-status')).not.toContainText('Connecting');
+  await assistantReady(page);
   await page.screenshot({ animations: 'disabled', path: image('publisher') });
 
   await page.getByLabel('Your first name').fill('Sam');
@@ -63,6 +70,7 @@ test('an organisation website, and a correction to what was sent', async ({ page
   const href = await page.getByRole('link', { name: 'Watch this date in Errata' }).getAttribute('href');
   await page.goto(href ?? '/');
   await expect(dialog(page)).toBeVisible();
+  await assistantReady(page);
   await page.screenshot({ animations: 'disabled', path: image('watch') });
 });
 
@@ -73,7 +81,7 @@ test('the other two organisations', async ({ page }) => {
   ] as const) {
     await page.goto(url);
     await expect(page.getByTestId('verified')).toBeVisible();
-    await expect(page.locator('#assistant-status')).not.toContainText('Connecting');
+    await assistantReady(page);
     await page.screenshot({ animations: 'disabled', path: image(name) });
   }
 });

@@ -1,10 +1,11 @@
 import { expect, test as base, type Page } from '@playwright/test';
 
-export const PUBLISHER = {
-  benefits: 'http://127.0.0.1:4171/',
-  clinic: 'http://127.0.0.1:4172/',
-  transit: 'http://127.0.0.1:4173/',
-};
+import { baseUrls } from '../../scripts/sites.ts';
+
+/** `SITES=production` points the tests that support it at the deployed sites. */
+export const SITES = process.env.SITES === 'production' ? 'production' : 'local';
+const urls = baseUrls(SITES);
+export const PUBLISHER = { benefits: urls.benefits, clinic: urls.clinic, transit: urls.transit };
 
 /** Every test fails on a console error, page error or CSP violation unless it says it expects them. */
 export const test = base.extend<{ expectedError: RegExp | null }>({

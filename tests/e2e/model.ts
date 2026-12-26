@@ -1,6 +1,10 @@
 /** A scripted stand-in for the model, shared by the agent tests and the screenshots. */
 import type { Page } from '@playwright/test';
 
+import { readSitesFile } from '../../scripts/sites.ts';
+
+const { router, model } = readSitesFile();
+
 export interface Turn {
   system: string;
   /** The visitor's latest message, as the model receives it. */
@@ -37,9 +41,9 @@ function stream(reply: Reply): string {
 
 export async function scriptModel(page: Page, script: (turn: Turn) => Reply): Promise<Turn[]> {
   const turns: Turn[] = [];
-  await page.route('https://api.otari.ai/api/v1/**', async (route) => {
+  await page.route(`${router}/**`, async (route) => {
     if (route.request().url().endsWith('/models')) {
-      await route.fulfill({ headers: CORS, json: { data: [{ id: 'alibaba/qwen3.8-flash' }] } });
+      await route.fulfill({ headers: CORS, json: { data: [{ id: model }] } });
       return;
     }
     const body = route.request().postDataJSON() as { messages: { role: string; content: unknown }[] };
