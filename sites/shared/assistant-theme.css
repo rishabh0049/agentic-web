@@ -414,20 +414,67 @@ footer.site {
   overflow: auto;
 }
 
-/* On a short screen the chat needs the height more than the list of agents does. */
+/*
+ * On a short screen, such as a small laptop, everything stays in view: the parts around the
+ * chat close up, and the chat gives up some height. Below that, the panel scrolls.
+ */
 @media (max-height: 820px) {
-  #agent-app:not([data-dev='true']) [data-ns-slot='agents'] {
-    display: none;
-  }
-  /* Once a conversation has started, its replies need the room the questions took. */
-  .assistant:has(.ns-msg.user) .suggestions {
-    display: none;
-  }
   .assistant-bar {
-    padding-block: 6px 2px;
+    padding-block: 4px 0;
+  }
+  .assistant-bar .icon-button {
+    width: 32px;
+    height: 32px;
   }
   .assistant-tabs {
-    margin-bottom: 8px;
+    margin-bottom: 6px;
+  }
+  .assistant-tabs button {
+    padding-block: 5px;
+  }
+  .suggestions {
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+  .suggestions button {
+    padding: 2px 9px;
+    font-size: 0.76rem;
+  }
+  .assistant-body {
+    padding-bottom: 6px;
+  }
+  .assistant-body > p {
+    margin-bottom: 4px;
+  }
+  #assistant-status {
+    line-height: 1.35;
+  }
+  #agent-app {
+    grid-template-rows: auto minmax(150px, 1fr) auto auto;
+  }
+  #agent-app .ns-header {
+    padding-bottom: 4px;
+  }
+  #agent-app.ns-composed-app [data-ns-slot='chat'] {
+    margin-top: 6px;
+  }
+  #agent-app [data-ns-slot='agents'] {
+    margin-top: 5px;
+  }
+  #agent-app .ns-agents,
+  #agent-app #ns-anodes {
+    gap: 3px 4px;
+  }
+  #agent-app .ns-anode {
+    padding: 0 8px;
+  }
+  #agent-app .ns-anode .ns-aname {
+    font-size: 0.7rem;
+  }
+  .assistant-body > .assistant-note:last-child {
+    margin-top: 4px;
+    font-size: 0.7rem;
+    line-height: 1.35;
   }
 }
 
