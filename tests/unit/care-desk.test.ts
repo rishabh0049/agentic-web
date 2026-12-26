@@ -74,6 +74,38 @@ describe('the demo story', () => {
   });
 });
 
+describe('starting the demo again', () => {
+  const stepless = async () => {
+    const made = await demo();
+    for (const step of made.desk.getState().steps) made.desk.removeStep(step.id);
+    return made;
+  };
+
+  it('accepts the same publisher with a shorter history', async () => {
+    const { desk } = await stepless();
+    const first = desk.getState().pins.benefits;
+    desk.advanceWeek();
+    await desk.readNotices('benefits');
+    // The pin has moved past the history the demo starts from.
+    expect(desk.getState().pins.benefits?.sequence).toBeGreaterThan(first?.sequence ?? 0);
+    expect((await desk.startDemo()).success).toBe(true);
+    expect(desk.getState().pins.benefits).toEqual(first);
+  });
+
+  it('still refuses a feed signed with another key', async () => {
+    const { desk } = await stepless();
+    const pinned = desk.getState().pins.benefits;
+    world.web.files[`${BASE.benefits}errata.json`] = await makeFeed(
+      'wrenfield-aging',
+      await newKey(),
+      deadline('2027-03-26'),
+    );
+    const result = await desk.startDemo();
+    expect(result).toMatchObject({ success: false, code: 'untrusted-key' });
+    expect(desk.getState().pins.benefits).toEqual(pinned);
+  });
+});
+
 describe('consent', () => {
   it('contacts nobody when the visitor says no', async () => {
     const { desk } = makeDesk(world, { answers: ['deny'] });

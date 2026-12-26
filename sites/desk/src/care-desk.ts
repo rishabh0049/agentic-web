@@ -1,4 +1,5 @@
 /** The Care Desk's one service. Buttons and agent actions both go through it. */
+import { samePublicKey } from '../../../src/kit/crypto.ts';
 import { daysBetween, formatDate, isIsoDate, localDate, plural, shiftDays } from '../../../src/kit/dates.ts';
 import {
   verifyFeed,
@@ -306,18 +307,24 @@ export class CareDesk {
     publisher: PublisherRef,
     phase: Phase,
     generation: number,
-    /** Read as a first-time reader and remember nothing: the demo starts its history over. */
+    /** Accept a shorter history and remember nothing: the demo starts its history over. */
     fresh = false,
   ): Promise<DeskResult<VerifiedFeed>> {
     if (generation !== this.generation) return this.superseded();
-    const verified = await this.readFeed(
-      publisher,
-      phase,
-      fresh ? undefined : this.record.pins[publisher.key],
-    );
+    const known = this.record.pins[publisher.key];
+    const verified = await this.readFeed(publisher, phase, fresh ? undefined : known);
     if (!verified.success) return verified;
     if (generation !== this.generation) return this.superseded();
-    if (fresh) return verified;
+    if (fresh) {
+      // The history may start over, but not under another publisher or key.
+      const { publisherId, key } = verified.data.pin;
+      if (known && (publisherId !== known.publisherId || !samePublicKey(key, known.key)))
+        return fail(
+          'untrusted-key',
+          `${publisher.name}: The signing key is not the one you saw before. Delete your record to start again.`,
+        );
+      return verified;
+    }
     this.feeds.set(publisher.key, verified.data);
     // A slower read of an older copy must not move the pin backwards.
     const pinned = this.record.pins[publisher.key];

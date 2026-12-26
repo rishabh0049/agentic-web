@@ -57,6 +57,13 @@ export function makeHooks(deps: HookDeps) {
         );
         return false;
       }
+      // Nor anything that takes no space on screen: it can spell out a name unseen.
+      if (/\p{Default_Ignorable_Code_Point}/u.test(text)) {
+        deps.notify(
+          `Nothing was sent to ${info.peerLabel}: the request held characters that could not be seen.`,
+        );
+        return false;
+      }
       const found = findPrivateContent(text, desk.privateTerms());
       if (found.length === 0) return true;
       deps.notify(`Nothing was sent to ${info.peerLabel}: the request contained ${found.join(' and ')}.`);

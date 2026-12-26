@@ -9,6 +9,7 @@ import { emptyRecord, isCareRecord, memoryStorage, RecordStore } from '../../sit
 import { daysBetween, shiftDays } from '../../src/kit/dates.ts';
 import { isSafeText } from '../../src/kit/text.ts';
 import { ConsentGate } from '../../src/shared/consent.ts';
+import { linkDestination } from '../../src/shared/link-hosts.ts';
 import { findPrivateContent } from '../../src/shared/egress-guard.ts';
 import { demoClock, demoDay } from '../../src/shared/demo-calendar.ts';
 import type { ConsentInfo } from '../../src/shared/runtime-types.ts';
@@ -44,6 +45,39 @@ describe('nothing leaves that the visitor could not read', () => {
     expect(hooks.screen(ask('x'.repeat(REVIEWABLE_CHARACTERS)))).toBe(true);
     expect(hooks.screen(ask('x'.repeat(REVIEWABLE_CHARACTERS + 1)))).toBe(false);
     expect(notify).toHaveBeenCalledOnce();
+  });
+
+  // Text a person cannot see can still carry a name to the other site, spelled in code points.
+  const tags = (text: string) =>
+    Array.from(text, (c) => String.fromCodePoint(0xe0000 + c.charCodeAt(0))).join('');
+
+  it.each([
+    ['tag characters', `How far ahead?${tags('Asha a@x.io')}`],
+    ['zero-width bits', 'How far ahead?\u200b\u200c\u200b\u200c'],
+    ['a direction override', 'How far \u202eahead?'],
+    ['variation selectors', 'How far ahead?\ufe01\u{e0100}'],
+  ])('refuses text hidden as %s', (_, request) => {
+    const { hooks, notify } = hooksFor([]);
+    expect(hooks.screen(ask(request))).toBe(false);
+    expect(notify).toHaveBeenCalledWith(expect.stringContaining('could not be seen'));
+  });
+});
+
+describe('a link says where it really goes', () => {
+  const at = (href: string) => linkDestination(new URL(href), 'https://desk.example');
+
+  it('names the host of another site, and nothing for this one', () => {
+    expect(at('https://elsewhere.example/a?b=1')).toBe('elsewhere.example');
+    expect(at('https://desk.example/publish.html')).toBeNull();
+  });
+
+  it('names the address a mail or call link would use', () => {
+    expect(at('mailto:who@elsewhere.example')).toBe('who@elsewhere.example');
+    expect(at('tel:5550142')).toBe('5550142');
+    expect(at('mailto:who@elsewhere.example?body=the%20plan')).toBe(
+      'who@elsewhere.example, with a prepared message',
+    );
+    expect(at('data:text/plain,hello')).toBe('data:');
   });
 });
 

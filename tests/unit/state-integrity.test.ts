@@ -247,8 +247,20 @@ describe('state stays true', () => {
     );
   });
 
-  it('starts the demo over even when the publishers have new histories', async () => {
+  it('starts the demo over when a publisher has a new history under the same key', async () => {
+    const key = world.keys.benefits as PrivateKeyJwk;
+    world.web.files[`${BASE.benefits}errata.json`] = await makeFeed(
+      'wrenfield-aging',
+      key,
+      deadline('2027-04-30'),
+    );
+    await expect(desk.startDemo()).resolves.toMatchObject({ success: true });
+  });
+
+  it('does not start the demo over under new keys until the record is deleted', async () => {
     Object.assign(world.web.files, (await demoWorld()).web.files);
+    await expect(desk.startDemo()).resolves.toMatchObject({ success: false, code: 'untrusted-key' });
+    desk.reset();
     await expect(desk.startDemo()).resolves.toMatchObject({ success: true });
   });
 
