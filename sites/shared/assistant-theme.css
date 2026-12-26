@@ -77,11 +77,15 @@ footer.site {
   .assistant {
     top: calc(var(--header) + 1px);
     left: auto;
-    width: 400px;
+    width: var(--panel);
     border-left: 1px solid var(--line);
     box-shadow: var(--shadow-2);
     transform: translateX(100%);
   }
+}
+/* The panel grows with the window, so that wide screens are not left with a narrow strip. */
+:root {
+  --panel: clamp(420px, 33vw, 560px);
 }
 @media (min-width: 1200px) {
   .assistant {
@@ -92,10 +96,10 @@ footer.site {
     transform: none;
   }
   html:not([data-assistant='closed']) body {
-    padding-right: 400px;
+    padding-right: var(--panel);
   }
   html:not([data-assistant='closed']) header.site {
-    margin-right: -400px;
+    margin-right: calc(-1 * var(--panel));
   }
   /*
    * The bar spans the window, but keeps to the two columns below it: the name and links
@@ -103,15 +107,19 @@ footer.site {
    */
   html:not([data-assistant='closed']) header.site .wrap {
     /* Half of what is left beside the page's column and the panel. */
-    --side: max(0px, (100% - var(--column, 1400px) - 400px) / 2);
+    --side: max(0px, (100% - var(--column, 1400px) - var(--panel)) / 2);
     position: relative;
     max-width: none;
     padding-left: calc(var(--side) + 28px);
-    padding-right: calc(var(--side) + 428px);
+    padding-right: calc(var(--side) + var(--panel) + 28px);
   }
   html:not([data-assistant='closed']) header.site #theme-toggle {
     position: absolute;
     right: 12px;
+  }
+  /* Messages stay clear of the docked panel. */
+  html:not([data-assistant='closed']) .toast {
+    left: calc((100% - var(--panel)) / 2);
   }
   html:not([data-assistant='closed']) .launcher {
     display: none;
@@ -216,7 +224,7 @@ footer.site {
   background: var(--surface);
   color: var(--ink);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   cursor: pointer;
   transition:
     border-color var(--fast) var(--ease),
@@ -237,7 +245,7 @@ footer.site {
   display: grid;
   flex: 1 0 auto;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(200px, 1fr) auto auto;
+  grid-template-rows: auto minmax(240px, 1fr) auto auto;
 }
 .assistant[data-view='settings'] #agent-app {
   display: block;
@@ -404,6 +412,23 @@ footer.site {
 #agent-app[data-dev='true'] [data-ns-slot='agents'] {
   height: 440px;
   overflow: auto;
+}
+
+/* On a short screen the chat needs the height more than the list of agents does. */
+@media (max-height: 820px) {
+  #agent-app:not([data-dev='true']) [data-ns-slot='agents'] {
+    display: none;
+  }
+  /* Once a conversation has started, its replies need the room the questions took. */
+  .assistant:has(.ns-msg.user) .suggestions {
+    display: none;
+  }
+  .assistant-bar {
+    padding-block: 6px 2px;
+  }
+  .assistant-tabs {
+    margin-bottom: 8px;
+  }
 }
 
 /* Cards the runtime draws inside the chat. */

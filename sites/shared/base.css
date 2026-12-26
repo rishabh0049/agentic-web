@@ -766,8 +766,16 @@ code.address {
   background: #f0645a;
 }
 .toast .button {
+  flex: none;
   border: 0;
   color: inherit;
+  white-space: nowrap;
+}
+/* Above the button that opens the assistant. */
+@media (max-width: 719px) {
+  .toast {
+    bottom: 88px;
+  }
 }
 
 /* Indeterminate progress under the app bar, only for work slow enough to notice. */
