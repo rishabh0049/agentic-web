@@ -1,6 +1,7 @@
 /** errata-kit: publish and verify correctable notices. No dependencies. */
 export { buildCalendar, feedCalendar, type CalendarEvent } from './calendar.ts';
 export { canonicalize } from './canonical.ts';
+export { correctionsOf, type Correction } from './corrections.ts';
 export { generateKeyPair, keyFingerprint, type PrivateKeyJwk, type PublicKeyJwk } from './crypto.ts';
 export { daysBetween, formatDate, isIsoDate, plural } from './dates.ts';
 export {
