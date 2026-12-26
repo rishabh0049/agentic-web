@@ -16,6 +16,11 @@ four static agent sites, no backend, no accounts, no paid services.
 
 ![The Care Desk showing that one of three steps must be redone](docs/images/desk.png)
 
+The three organisations are websites of their own, with an assistant that fills in and sends
+their forms once you confirm. A correction shows up beside the field it affects:
+
+![A grant application marked as needing a new day](docs/images/corrected.png)
+
 **[User guide](docs/USER_GUIDE.md)** · **[Development](docs/DEVELOPMENT.md)** ·
 **[Design](docs/HLD.md)** · **[Protocol](docs/PROTOCOL.md)**
 
@@ -45,9 +50,12 @@ No API key needed.
    - The ride step still works: notice went from 2 to 3 days and you booked with 4.
    - The clinic step is unchanged.
 3. **Read the forged file.** A feed with one edited sentence is refused.
+4. **Visit an organisation.** Send its form, tick **one week later**, and see what you sent
+   marked. **Watch this date** carries it to the desk.
 
-Add an AI provider key to ask the same things in chat, including asking each
-organisation's own agent network across origins.
+Add an AI provider key to work from chat. The assistant can ask you for a date with a form,
+fix the broken step, add calendar reminders and ask each organisation's own agent network
+across origins. Every change waits for your confirmation.
 
 ## How it works
 
@@ -112,7 +120,18 @@ npm run errata -- publish --feed errata.json --key my.key.json --notice closing-
 npm run errata -- sign --feed errata.json --key my.key.json
 ```
 
-Both also write `errata.ics`. Serve the two files with `Access-Control-Allow-Origin: *`. To verify feeds in your own
+Both also write `errata.ics`. Serve the two files with `Access-Control-Allow-Origin: *`.
+
+To show the notices on your own pages, add one element. It checks the signature in the
+reader's browser and lists your notices, what changed and a calendar link:
+
+```html
+<script type="module" src="https://YOUR-DESK/errata-notices.js"></script>
+<errata-notices src="/errata.json"></errata-notices>
+```
+
+The script comes with the desk build, so you can also serve your own copy. The page must
+use HTTPS. To verify feeds in your own
 project, use `errata-kit.js`, which the desk build produces. The format is in
 [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
@@ -122,7 +141,7 @@ project, use `errata-kit.js`, which the desk build produces. The format is in
 src/kit/          the signed feed: format, verification, impact rules, CLI
 src/shared/       consent, private-detail guard, safe fetching, dialog
 sites/desk/       Errata Care Desk
-sites/publisher/  one source, built once per demo organisation
+sites/publisher/  the three organisation websites: a shared source, a page and theme each
 scripts/          build, local server, demo data, conformance runner
 vendor/           the official browser runtime, unchanged
 ```

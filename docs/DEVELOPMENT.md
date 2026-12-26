@@ -64,13 +64,13 @@ every local server receives. Use a key with a spending limit and delete the save
 
 ## Where to change things
 
-| To change                     | Edit                                                                                     |
-| ----------------------------- | ---------------------------------------------------------------------------------------- |
-| Site addresses, router, model | `sites.config.json`                                                                      |
-| Demo notices and corrections  | `scripts/demo-data.ts`, then `npm run seed -- --force`                                   |
-| What an agent may do          | `sites/desk/src/actions.ts`, `sites/publisher/src/publisher-data.ts`, the `.hocon` files |
-| Verification or impact rules  | `src/kit/` (update `PROTOCOL.md` if the format changes)                                  |
-| Security headers              | `scripts/headers.ts`                                                                     |
+| To change                     | Edit                                                                                               |
+| ----------------------------- | -------------------------------------------------------------------------------------------------- |
+| Site addresses, router, model | `sites.config.json`                                                                                |
+| Demo notices and corrections  | `scripts/demo-data.ts`, then `npm run seed -- --force`                                             |
+| What an agent may do          | `actions.ts` (desk), `page-actions.ts` and `publisher-data.ts` (organisations), the `.hocon` files |
+| Verification or impact rules  | `src/kit/` (update `PROTOCOL.md` if the format changes)                                            |
+| Security headers              | `scripts/headers.ts`                                                                               |
 
 `npm run seed -- --force` rewrites the demo history, reusing the keys in `.keys/` (new ones
 if none are there). Browsers that read the old feeds will refuse the new ones, which is

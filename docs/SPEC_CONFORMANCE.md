@@ -2,7 +2,8 @@
 
 The [MVP specification](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md)
 (Profile 0.3), section by section. "Runtime" means the official browser runtime in
-`vendor/`, used unchanged.
+`vendor/`, used unchanged. The hackathon rules bind the text as of 11 November 2026
+(Profile 0.2); 0.3 changes only links and typos.
 
 `npm run conformance` runs the official checker on all four sites.
 
@@ -20,10 +21,16 @@ The [MVP specification](https://github.com/cognizant-ai-labs/agentic-web/blob/ma
 | Requirement                    | How                                                                    |
 | ------------------------------ | ---------------------------------------------------------------------- |
 | Validate, run the agent loop   | Runtime                                                                |
-| Same-site actions with effects | `sites/desk/src/actions.ts`, `sites/publisher/src/publisher-data.ts`   |
-| Show destination and arguments | Every desk write is `irreversible`; our dialog names both              |
+| Same-site actions with effects | `sites/desk/src/actions.ts`, `sites/publisher/src/page-actions.ts`     |
+| Show destination and arguments | Every write asks first, showing both (see below)                       |
 | Report outcomes accurately     | Failures return `ok: false` with a reason; instructions forbid guesses |
 | Bounded execution              | `max_steps` in each network; runtime limits; feed and plan limits      |
+
+The official runtime asks only before `irreversible` actions, while the specification also
+says to show a write before it happens. So every write here is marked `irreversible`,
+including filling a form on screen, which sends nothing.
+
+Actions do not declare output schemas, which the specification recommends (section 2.1).
 
 ## Loading a peer site (section 3.2)
 
@@ -66,13 +73,14 @@ addresses and phone numbers. See the [threat model](THREAT_MODEL.md) for its lim
 
 ## Interoperability checks (section 6)
 
-| Check                                        | Evidence                                       |
-| -------------------------------------------- | ---------------------------------------------- |
-| Two-agent network and manifest on a web host | All four sites                                 |
-| Runs in a browser with BYOK                  | `tests/e2e/agent.spec.ts` (stand-in model)     |
-| An internal agent and a grounded site action | Desk coordinator, explainer and `website_*`    |
-| A second origin's network, after approval    | "a partner is asked only after consent"        |
-| The second site never receives the key       | Official checker, `page.key`                   |
-| No private context at the peer               | No allow rule exists; request text is screened |
+| Check                                         | Evidence                                       |
+| --------------------------------------------- | ---------------------------------------------- |
+| Two-agent network and manifest on a web host  | All four sites                                 |
+| Runs in a browser with BYOK                   | `tests/e2e/agent.spec.ts` (stand-in model)     |
+| An internal agent and a grounded site action  | Desk coordinator, explainer and `website_*`    |
+| A second origin's network, after approval     | "a partner is asked only after consent"        |
+| The second site never receives the key        | Official checker, `page.key`                   |
+| No private context at the peer                | No allow rule exists; request text is screened |
+| Invalid network, cycle, budget, denied origin | `tests/e2e/limits.spec.ts`                     |
 
 A real model is not part of the automated tests.

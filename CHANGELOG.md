@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- The three demo organisations are now websites of their own: a grant application, an
+  appointment request and a ride booking, which their assistants can fill in and send after
+  you confirm. Each shows a correction next to the field it affects, marks what you already
+  sent, and can pass the date to the Care Desk.
+- A calmer Care Desk, with the demo reduced to a small strip.
+- New layout: the assistant is a panel with chat and settings tabs, common questions are one click, and a
+  light and dark switch with a new palette for both.
+- The assistant can fix a broken step, add reminders and ask for dates with a chat form.
+- `<errata-notices>`: one element that shows verified notices on any website.
 - Calendar feeds for publishers, personal reminders and opt-in checking on open.
 - Publish and sign notices in the browser.
 - Restore a downloaded record, undo a removed step, accept a harmless change.

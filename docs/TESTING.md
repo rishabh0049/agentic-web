@@ -9,6 +9,10 @@
 | Conformance | `npm run conformance`   | The official checker, pinned to one commit               |
 
 `security.test.ts` covers what must never leave the browser or be trusted.
+`organisations.test.ts` and `organisations.spec.ts` cover the three websites: form rules,
+what a correction does to a sent request, the confirmation, and the link to the desk.
+`limits.spec.ts` shows the refusals the specification lists: an invalid network, a
+composition cycle, a model that never stops, and an origin outside the manifest.
 `state-integrity.test.ts` checks that results never outlive what they rest on.
 
 `npm run check` runs everything but conformance, which downloads the checker on first use.

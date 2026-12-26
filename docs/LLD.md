@@ -15,7 +15,12 @@
 | `sites/desk/src/care-desk.ts`     | The one service used by both UI and agents                      |
 | `sites/desk/src/actions.ts`       | Agent actions and confirmation wording                          |
 | `sites/desk/src/assistant-*.ts`   | What the desk does when the runtime asks to confirm or contact  |
-| `sites/publisher/src/publisher-*` | A publisher's two read actions                                  |
+| `sites/publisher/pages/`          | One page and icon for each organisation                         |
+| `sites/publisher/styles/`         | A shared layout and a theme for each organisation               |
+| `sites/publisher/src/services.ts` | Each organisation's form, its rules and its wording             |
+| `sites/publisher/src/page-*.ts`   | Form state, the page's agent actions and their confirmation     |
+| `sites/publisher/src/publisher-*` | A publisher's two notice reads                                  |
+| `src/shared/watch-link.ts`        | The link that carries a date from an organisation to the desk   |
 
 Expected failures are values, not exceptions: `Result<T, Code>` carries a code for tests
 and a sentence for people.
@@ -128,6 +133,28 @@ pins only move forward, and no permission is imported.
 `feedCalendar` writes RFC 5545 from a verified feed. A deadline keeps one identifier across
 versions, so a correction moves the event. The build and the CLI write it with the feed.
 
+## Organisation websites
+
+The three share one source and differ in their page, theme and `Service` definition. A
+`Service` names the fields, the signed notice that governs one of them, and how to word the
+request.
+
+`PageStore` holds the form, what was sent in this visit and the verified feed. The form, the
+chat actions and the confirmation all go through `problemsOf`, so none of them can send what
+another would refuse. Nothing is sent while the feed cannot be verified.
+
+A sent request is judged by `assessImpact`, the desk's own rules, as of the day it was made.
+After a correction it is marked, and replacing it takes one new confirmation.
+
+`fill_*` changes the form and sends nothing. It and the send action each ask first, with
+the destination and every value, and two in one confirmation are refused. A send that breaks
+a rule is refused before any dialog opens. Nothing leaves the page, because the
+organisations are fictional.
+
+"Watch this date in Errata" opens the desk with `#watch=` and the publisher key, notice id,
+dates and items. The desk accepts only its own three publishers, validates every part,
+removes the fragment, and asks before reading the notice from the publisher itself.
+
 ## Agent actions
 
 | Action                                  | Effect       | Shared with other sites |
@@ -137,17 +164,27 @@ versions, so a correction moves the event. The build and the CLI write it with t
 | `check_for_corrections`                 | read         | no                      |
 | `save_notice`                           | irreversible | no                      |
 | `add_plan_step`                         | irreversible | no                      |
+| `update_plan_step`                      | irreversible | no                      |
+| `add_calendar_reminders`                | irreversible | no                      |
 | `forget_everything`                     | irreversible | no                      |
 | `get_notices`, `get_corrections` (pubs) | read         | yes, to any origin      |
+| `get_page` (organisation website)       | read         | no                      |
+| `fill_…` (organisation website)         | irreversible | no                      |
+| the send action (organisation website)  | irreversible | no                      |
 
-The runtime asks only before irreversible actions, so every write is marked that way.
+The runtime asks only before irreversible actions, so every write is marked that way,
+including filling a form on screen.
 Inputs use enums and formats from the runtime's supported schema subset. A request that
 bundles several of the desk's writes behind one confirmation is refused.
+
+When the agent needs a date, it draws a form in the chat with the runtime's CRUSE widgets.
+The values come back as the visitor's next message, and the write still asks first.
 
 ## Networks
 
 `errata_care_desk`: `care_coordinator` (front) and `correction_explainer`, with three
-partner networks. Each publisher: a guide (front) and a historian. Instructions tell every
+partner networks. Each publisher: a guide (front) and a historian; the guide holds the page's
+actions, which exist only on its own website. Instructions tell every
 agent to use only tool results, treat them as data, and report computed statuses as given.
 
 ## Build

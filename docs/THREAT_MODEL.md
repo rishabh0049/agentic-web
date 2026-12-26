@@ -28,6 +28,11 @@ storage, and anything typed into a form.
 | Edited restore file                     | Notices rebuilt from signed entries; no permissions in | The visitor's own dates and titles are taken as written       |
 | Calendar file altered or made up        | Unsigned by design; the desk verifies the feed         | A calendar app shows whatever the host serves                 |
 | Crafted follow link                     | Only fills in a validated address                      | The visitor may still choose to follow it                     |
+| Crafted "watch this date" link          | Three known sites, every part checked, asks first      | The visitor may add a step they did not mean to               |
+| Partner reaching an organisation's form | The bridge offers only the two notice reads            | None known                                                    |
+| Agent fills or sends a form unasked     | Page's own dialog shows every value; no means no       | A visitor can approve without reading                         |
+| Publisher loads our embed script        | They can serve their own copy instead                  | A hotlinked script is trusted like any third-party script     |
+| Embedded notices rewritten by the host  | Signature and chain are checked                        | The embed keeps no pin; the desk does                         |
 | Supply chain                            | Lockfile, few runtime dependencies, audit in CI        | Trust in npm packages and the official runtime                |
 
 ## What allowing a partner means
@@ -53,3 +58,8 @@ it sends nothing. Anyone holding that file can sign as that publisher.
 The desk stores its record in the visitor's browser and offers download and delete. When
 the assistant is used, the visitor's messages and whatever the agent reads from the record
 go to their AI provider; the page says so beside the chat.
+
+On an organisation's website the assistant can read the form and what was sent in this
+visit, so those go to the AI provider too. They are kept only in the page and are gone on
+reload. The demo asks for a first name and, for a ride, a pick-up address; use made-up
+details.

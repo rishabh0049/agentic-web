@@ -50,8 +50,9 @@ node vendor/agentify-website/scripts/check_partner.mjs \
   https://YOUR-BENEFITS/wrenfield_benefits --origin https://YOUR-DESK
 ```
 
-To include a real model request in the check, export `CONFORMANCE_OTARI_API_KEY` in your
-own shell first. Never commit a key.
+**Run it with a model key at least once.** Judges do, and it is part of the pass or fail
+stage. Export `CONFORMANCE_OTARI_API_KEY` in your own shell first, using a separate key with
+a spending limit. Never commit a key.
 
 Then, in a private window: run the one-minute demo, and with your own key ask the assistant
 to question one organisation. That exercises the cross-origin bridge. Some hosts redirect

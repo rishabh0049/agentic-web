@@ -58,7 +58,7 @@ flowchart TB
 | --------------- | ----------------------------------------------------------------------------- |
 | Errata kit      | Feed format, signing, verification, impact rules. No dependencies, reusable   |
 | CareDesk        | The only code that changes the record. UI and agents call the same methods    |
-| Publisher sites | Signed feed, notices page, two read-only agent actions                        |
+| Publisher sites | A website with its own form, a signed feed, and agent actions for both        |
 | Agent runtime   | Official browser runtime, vendored unchanged, extended only through its hooks |
 
 ## 5. Data model
