@@ -5,7 +5,7 @@ export function HearAboutChanges({ calendarUrl, deskUrl }: { calendarUrl: string
   const siteBase = new URL('./', calendarUrl).href;
   return (
     <section className="card" aria-labelledby="hear-title">
-      <h2 id="hear-title">Hear about changes without visiting</h2>
+      <h3 id="hear-title">Hear about changes without visiting</h3>
       <p>
         Subscribe once and your calendar app looks for new and changed notices by itself, often within a day.
       </p>
@@ -17,7 +17,7 @@ export function HearAboutChanges({ calendarUrl, deskUrl }: { calendarUrl: string
           Keep an eye on this in Errata
         </a>
       </div>
-      <p className="muted">For Google Calendar, add this address under “From URL”:</p>
+      <p className="muted">For a calendar on the web, add this address as a subscription by URL:</p>
       <code className="address">{calendarUrl}</code>
     </section>
   );

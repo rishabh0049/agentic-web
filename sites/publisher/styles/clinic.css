@@ -1,0 +1,32 @@
+/* Cedar Grove Family Clinic: calm and roomy. Cedar green, soft corners. */
+:root {
+  --bg: light-dark(#f3f8f6, #0c1412);
+  --card: light-dark(#ffffff, #131f1b);
+  --surface: light-dark(#e8f2ee, #1a2924);
+  --ink: light-dark(#10241e, #e4f1ec);
+  --muted: light-dark(#48615a, #a2bcb3);
+  --line: light-dark(#d8e8e1, #24382f);
+  --outline: light-dark(#6f8a81, #5a7a6e);
+  --brand: light-dark(#0f6b55, #56ceab);
+  --brand-ink: light-dark(#ffffff, #04201a);
+  --brand-text: light-dark(#0c604c, #72dcbc);
+  --tonal: light-dark(#d6efe4, #163c30);
+  --tonal-ink: light-dark(#08382c, #c8f4e4);
+  --radius: 22px;
+  --btn-radius: 999px;
+  --font-body: 'Avenir Next', Avenir, 'Segoe UI', Candara, 'Helvetica Neue', system-ui, sans-serif;
+  --font-display: 'Avenir Next', Avenir, 'Segoe UI', Candara, 'Helvetica Neue', system-ui, sans-serif;
+  --art-sky: light-dark(#e2f1ea, #15241f);
+  --art-sun: light-dark(#f4bd7c, #e3a968);
+  --art-ground: light-dark(#bfdccd, #23453a);
+  --art-path: light-dark(#eef6f2, #3b5c50);
+  --art-leaf: light-dark(#2f7a5c, #3a8d6c);
+  --art-trunk: light-dark(#7a5b45, #6d5443);
+}
+.org-hero h1 {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.eyebrow {
+  color: var(--brand-text);
+}

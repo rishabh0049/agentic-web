@@ -1,4 +1,5 @@
 /** A publisher reads its own feed through the same verification every visitor uses. */
+import { correctionsOf } from '../../../src/kit/corrections.ts';
 import { verifyFeed, type VerifiedFeed } from '../../../src/kit/feed.ts';
 import { fail, ok, type Result } from '../../../src/kit/result.ts';
 import { demoClock, type Phase } from '../../../src/shared/demo-calendar.ts';
@@ -6,17 +7,7 @@ import type { ActionDefinition } from '../../../src/shared/runtime-types.ts';
 import type { JsonFetcher } from '../../../src/shared/safe-fetch.ts';
 
 export type AsOf = Phase;
-
-export interface Correction {
-  noticeId: string;
-  title: string;
-  issuedAt: string;
-  before: string;
-  /** Null when the notice was withdrawn. */
-  after: string | null;
-  reason: string;
-  severity: string;
-}
+export { correctionsOf };
 
 export async function readOwnFeed(
   siteBase: string,
@@ -29,29 +20,6 @@ export async function readOwnFeed(
   if (!fetched.success) return fail('unavailable', fetched.error);
   const verified = await verifyFeed(fetched.data, { now: demoClock(demoDate, asOf) });
   return verified.success ? ok(verified.data) : fail('unavailable', verified.error);
-}
-
-export function correctionsOf(feed: VerifiedFeed): Correction[] {
-  const latest = new Map<string, { title: string; statement: string }>();
-  const corrections: Correction[] = [];
-  for (const entry of feed.entries) {
-    if (entry.type === 'rotate-key') continue;
-    const previous = latest.get(entry.noticeId);
-    if (entry.type !== 'publish' && previous) {
-      corrections.push({
-        noticeId: entry.noticeId,
-        title: previous.title,
-        issuedAt: entry.issuedAt,
-        before: previous.statement,
-        after: entry.type === 'retract' ? null : entry.statement,
-        reason: entry.reason,
-        severity: entry.severity,
-      });
-    }
-    if (entry.type !== 'retract')
-      latest.set(entry.noticeId, { title: entry.title, statement: entry.statement });
-  }
-  return corrections.reverse();
 }
 
 const asOfSchema = {

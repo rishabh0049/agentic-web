@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" data-publisher="transit" data-assistant="closed">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fffaef" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
+    <title>{{NAME}} (demo organisation)</title>
+    <meta name="description" content="{{TAGLINE}}" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="agent-manifest" href="agent-manifest.json" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="theme.js"></script>
+    <script type="module" src="app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body class="org">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site">
+      <div class="wrap">
+        <a class="logo" href="./"><img src="favicon.svg" alt="" /><span>{{NAME}}</span></a>
+        <nav aria-label="On this page">
+          <a href="#request">Book a ride</a>
+          <a href="#notices">Notices</a>
+          <a href="{{DESK_URL}}">Errata Care Desk</a>
+        </nav>
+        <!--THEME_TOGGLE-->
+      </div>
+    </header>
+    <div id="demo" class="demo-strip"></div>
+    <main id="main" class="wrap org-main">
+      <div id="headline"></div>
+      <section class="org-hero" aria-labelledby="hero-title">
+        <div>
+          <p class="eyebrow">Door to door</p>
+          <h1 id="hero-title">A ride to where you need to be</h1>
+          <p class="lead">{{TAGLINE}}</p>
+          <p class="row">
+            <a class="button primary large" href="#request">Book a ride</a>
+            <button type="button" class="button large" data-open-assistant aria-controls="assistant">
+              Ask our assistant
+            </button>
+          </p>
+        </div>
+        <svg
+          class="art"
+          viewBox="0 0 400 300"
+          role="img"
+          aria-label="A minibus on a road, passing three stops"
+        >
+          <rect class="sky" width="400" height="300" rx="24" />
+          <circle class="sun-disc" cx="326" cy="60" r="28" />
+          <path class="route" d="M38 70h150" />
+          <circle class="stop" cx="38" cy="70" r="9" />
+          <circle class="stop" cx="113" cy="70" r="9" />
+          <circle class="stop here" cx="188" cy="70" r="9" />
+          <path class="ground" d="M0 218c100-26 202 12 400-22v80a24 24 0 0 1-24 24H24A24 24 0 0 1 0 276Z" />
+          <rect class="road" y="232" width="400" height="42" />
+          <path class="lane" d="M12 253h376" />
+          <path
+            class="bus"
+            d="M70 226v-90a18 18 0 0 1 18-18h170c12 0 22 6 28 16l30 52c2 4 3 8 3 12v28a8 8 0 0 1-8 8H78a8 8 0 0 1-8-8Z"
+          />
+          <rect class="glass" x="90" y="136" width="42" height="38" rx="5" />
+          <rect class="glass" x="142" y="136" width="42" height="38" rx="5" />
+          <rect class="glass" x="194" y="136" width="42" height="38" rx="5" />
+          <path class="glass" d="M248 136h12c5 0 9 3 12 7l18 31h-42Z" />
+          <rect class="stripe" x="70" y="186" width="248" height="10" />
+          <circle class="wheel" cx="124" cy="234" r="22" />
+          <circle class="hub" cx="124" cy="234" r="8" />
+          <circle class="wheel" cx="268" cy="234" r="22" />
+          <circle class="hub" cx="268" cy="234" r="8" />
+        </svg>
+      </section>
+      <noscript><p>This page verifies its notices in your browser. Please turn on JavaScript.</p></noscript>
+      <ol class="visit" aria-label="How a ride works">
+        <li><strong>Book ahead</strong> Online, by phone or at our office.</li>
+        <li><strong>We collect you</strong> At your own front door.</li>
+        <li><strong>We bring you home</strong> Call when you are ready.</li>
+      </ol>
+      <section id="request" aria-labelledby="request-title"></section>
+      <section id="notices" aria-labelledby="notices-title"></section>
+    </main>
+    <!--ASSISTANT-->
+    <footer class="site">
+      <div class="wrap">
+        <p>
+          {{NAME}} is a fictional organisation used to demonstrate
+          <a href="{{DESK_URL}}">Errata Care Desk</a>. Open source under Apache-2.0.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

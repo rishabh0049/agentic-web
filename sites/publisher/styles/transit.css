@@ -1,0 +1,53 @@
+/* Wrenfield Dial-a-Ride: a transit line. Amber on black, heavy condensed headings. */
+:root {
+  --bg: light-dark(#fffaef, #121212);
+  --card: light-dark(#ffffff, #1c1c1c);
+  --surface: light-dark(#f7eeda, #262626);
+  --ink: light-dark(#191919, #f6f2e7);
+  --muted: light-dark(#57524a, #bbb5a6);
+  --line: light-dark(#ebe1c9, #353535);
+  --outline: light-dark(#878070, #807a6a);
+  --brand: light-dark(#f2a900, #ffc233);
+  --brand-ink: #191919;
+  --brand-text: light-dark(#7a5100, #ffd166);
+  --tonal: light-dark(#ffe6a3, #4a3800);
+  --tonal-ink: light-dark(#392900, #ffeab0);
+  --radius: 8px;
+  --btn-radius: 6px;
+  --font-display:
+    Bahnschrift, 'Avenir Next Condensed', 'Roboto Condensed', 'Arial Narrow', 'Helvetica Neue', system-ui,
+    sans-serif;
+  --art-sky: light-dark(#fdeeca, #24211a);
+  --art-sun: light-dark(#fff3cd, #ffd976);
+  --art-ground: light-dark(#d9d3b8, #3a3728);
+  --art-road: light-dark(#2e2e2e, #070707);
+}
+.org-hero h1 {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+}
+.org-main section[id] > h2 {
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.logo span {
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+/* A route line under the bar. */
+header.site {
+  border-bottom: 0;
+}
+header.site::after {
+  content: '';
+  display: block;
+  height: 5px;
+  background: repeating-linear-gradient(90deg, var(--brand) 0 28px, var(--ink) 28px 34px);
+}
+.eyebrow {
+  color: var(--brand-text);
+}
+.art .wheel {
+  fill: #191919;
+}

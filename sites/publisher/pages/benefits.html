@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" data-publisher="benefits" data-assistant="closed">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#faf6f3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#181217" media="(prefers-color-scheme: dark)" />
+    <title>{{NAME}} (demo organisation)</title>
+    <meta name="description" content="{{TAGLINE}}" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="agent-manifest" href="agent-manifest.json" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="theme.js"></script>
+    <script type="module" src="app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body class="org">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site">
+      <div class="wrap">
+        <a class="logo" href="./"><img src="favicon.svg" alt="" /><span>{{NAME}}</span></a>
+        <nav aria-label="On this page">
+          <a href="#request">Apply</a>
+          <a href="#notices">Notices</a>
+          <a href="{{DESK_URL}}">Errata Care Desk</a>
+        </nav>
+        <!--THEME_TOGGLE-->
+      </div>
+    </header>
+    <div id="demo" class="demo-strip"></div>
+    <main id="main" class="wrap org-main">
+      <div id="headline"></div>
+      <section class="org-hero" aria-labelledby="hero-title">
+        <div>
+          <p class="eyebrow">Wrenfield county</p>
+          <h1 id="hero-title">Help at home, so you can stay at home</h1>
+          <p class="lead">{{TAGLINE}}</p>
+          <p class="row">
+            <a class="button primary large" href="#request">Apply for home support</a>
+            <button type="button" class="button large" data-open-assistant aria-controls="assistant">
+              Ask our assistant
+            </button>
+          </p>
+        </div>
+        <svg
+          class="art"
+          viewBox="0 0 400 300"
+          role="img"
+          aria-label="A house with a lit window beside a tree"
+        >
+          <rect class="sky" width="400" height="300" rx="24" />
+          <circle class="sun-disc" cx="322" cy="62" r="28" />
+          <path
+            class="ground"
+            d="M0 232c90-30 170 10 260-8s100-18 140-8v60a24 24 0 0 1-24 24H24A24 24 0 0 1 0 276Z"
+          />
+          <rect class="trunk" x="314" y="176" width="10" height="60" rx="4" />
+          <circle class="leaves" cx="319" cy="158" r="40" />
+          <circle class="leaves soft" cx="296" cy="184" r="24" />
+          <rect class="wall" x="108" y="136" width="148" height="104" rx="6" />
+          <path class="roof" d="m88 144 94-72 94 72Z" />
+          <rect class="lamp" x="126" y="160" width="42" height="38" rx="5" />
+          <path class="frame" d="M147 160v38M126 179h42" />
+          <path class="door" d="M196 240v-48a19 19 0 0 1 38 0v48Z" />
+          <circle class="lamp" cx="225" cy="211" r="3.5" />
+          <path class="path" d="M199 240c-4 22-24 34-42 60h82c-4-24-6-40-8-60Z" />
+        </svg>
+      </section>
+      <noscript><p>This page verifies its notices in your browser. Please turn on JavaScript.</p></noscript>
+      <div id="offers"></div>
+      <section id="request" aria-labelledby="request-title"></section>
+      <section id="notices" aria-labelledby="notices-title"></section>
+    </main>
+    <!--ASSISTANT-->
+    <footer class="site">
+      <div class="wrap">
+        <p>
+          {{NAME}} is a fictional organisation used to demonstrate
+          <a href="{{DESK_URL}}">Errata Care Desk</a>. Open source under Apache-2.0.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

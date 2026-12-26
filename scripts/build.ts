@@ -12,6 +12,7 @@ import { pathToFileURL } from 'node:url';
 
 import { build, type BuildOptions, type Plugin } from 'esbuild';
 
+import { SERVICES } from '../sites/publisher/src/services.ts';
 import { feedCalendar } from '../src/kit/calendar.ts';
 import { verifyFeed } from '../src/kit/feed.ts';
 import { headerRules, renderHeaders } from './headers.ts';
@@ -35,9 +36,39 @@ const DESK_ACTIONS = [
   'check_for_corrections',
   'save_notice',
   'add_plan_step',
+  'update_plan_step',
+  'add_calendar_reminders',
   'forget_everything',
 ];
-const PUBLISHER_ACTIONS = ['get_notices', 'get_corrections'];
+/** The reads every publisher offers. Each also has its page read, and a form to fill and send. */
+const PUBLISHER_ACTIONS = ['get_page', 'get_notices', 'get_corrections'];
+/** The suggestions in each site's assistant panel: a label, and what it sends. */
+const CHIPS: Record<SiteKey, [label: string, say: string][]> = {
+  desk: [
+    ['Fix the broken step', 'Fix the step that no longer works.'],
+    ['Ask Dial-a-Ride', 'Ask Dial-a-Ride how far ahead to book.'],
+    ['What does my plan rest on?', 'What does my plan rest on?'],
+    ['Remind me', 'Remind me before my dates.'],
+  ],
+  benefits: [
+    ['When do applications close?', 'When do home support applications close?'],
+    [
+      'Apply for meals',
+      'Send a home support application for Sam: meals delivered, documents on 15 February.',
+    ],
+    ['What has changed?', 'Have you corrected anything recently?'],
+  ],
+  clinic: [
+    ['What should I bring?', 'What should we bring to a first visit?'],
+    ['Request a check-up', 'Request a check-up for Sam on 15 February in the morning.'],
+    ['Repeat prescriptions', 'How far ahead should I ask for a repeat prescription?'],
+  ],
+  transit: [
+    ['How far ahead?', 'How far ahead must a ride be booked?'],
+    ['Book a ride', 'Book a ride for Sam from 12 Mill Lane to the clinic on 15 February at 09:00.'],
+    ['What has changed?', 'Have you corrected anything recently?'],
+  ],
+};
 const FEEDS = ['errata.json', 'errata.week-later.json', 'errata.forged.json'];
 /** The feeds that also get a calendar. The forged one is only there to be refused. */
 const CALENDARS = ['errata', 'errata.week-later'];
@@ -63,8 +94,39 @@ const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.char
 
 function fill(template: string, values: Record<string, string>): string {
   let out = template;
-  for (const [token, value] of Object.entries(values)) out = out.replaceAll(token, value);
+  // A function, so that "$" in a value is not read as a pattern.
+  for (const [token, value] of Object.entries(values)) out = out.replaceAll(token, () => value);
   return out;
+}
+
+interface Assistant {
+  title: string;
+  note: string;
+  launcher: string;
+  chips: [label: string, say: string][];
+}
+
+/** A page with the parts every page shares put in. */
+async function page(file: string, values: Record<string, string>, assistant?: Assistant): Promise<string> {
+  const partial = (name: string) => readFile(source('shared/partials', name), 'utf8');
+  const chips = (assistant?.chips ?? [])
+    .map(
+      ([label, say]) => `<button type="button" data-say="${escapeHtml(say)}">${escapeHtml(label)}</button>`,
+    )
+    .join('');
+  const panel = assistant
+    ? fill(await partial('assistant.html'), {
+        '{{ASSISTANT_TITLE}}': escapeHtml(assistant.title),
+        '{{ASSISTANT_NOTE}}': escapeHtml(assistant.note),
+        '{{LAUNCHER}}': escapeHtml(assistant.launcher),
+        '<!--CHIPS-->': chips,
+      })
+    : '';
+  return fill(await readFile(file, 'utf8'), {
+    '<!--THEME_TOGGLE-->': await partial('theme-toggle.html'),
+    '<!--ASSISTANT-->': panel,
+    ...values,
+  });
 }
 
 const writeJson = (file: string, value: unknown) => writeFile(file, `${JSON.stringify(value, null, 2)}\n`);
@@ -98,17 +160,34 @@ async function bundle(env: EnvName, entry: string, outfile: string, plugins: Plu
   await build({ ...esbuildOptions(env), entryPoints: [entry], outfile, plugins });
 }
 
-async function writeCommon(out: string, networkName: string, html: string): Promise<void> {
+interface Common {
+  networkName: string;
+  html: string;
+  /** The site's own stylesheets, after the shared ones, and its icon. */
+  styles: string[];
+  icon: string;
+}
+
+async function writeCommon(env: EnvName, out: string, common: Common): Promise<void> {
+  const { networkName, html } = common;
+  // A classic script, so that it runs before the first paint.
+  await build({
+    ...esbuildOptions(env),
+    format: 'iife',
+    entryPoints: [source('shared/theme.ts')],
+    outfile: path.join(out, 'theme.js'),
+  });
   await cp(path.join(VENDOR, 'runtime'), path.join(out, 'runtime'), { recursive: true });
   const styles = await Promise.all(
     [
       source('shared/base.css'),
       path.join(VENDOR, 'templates/assistant.css'),
       source('shared/assistant-theme.css'),
+      ...common.styles,
     ].map((file) => readFile(file, 'utf8')),
   );
   await writeFile(path.join(out, 'styles.css'), styles.join('\n'));
-  await cp(source('shared/favicon.svg'), path.join(out, 'favicon.svg'));
+  await cp(common.icon, path.join(out, 'favicon.svg'));
   await cp(path.join(ROOT, 'LICENSE'), path.join(out, 'LICENSE'));
   await writeFile(path.join(out, 'index.html'), html);
   // Without a 404 page some static hosts answer unknown paths with index.html.
@@ -155,7 +234,10 @@ function manifest(input: ManifestInput) {
     peer_policy: {
       mode: 'closed',
       deny_origins: [],
-      note: 'Only the listed publisher sites, after the visitor agrees.',
+      note:
+        input.allowedPeers.length > 0
+          ? 'Only the listed publisher sites, after the visitor agrees.'
+          : 'This site contacts no other site.',
     },
     agent_mcp: {
       protocol: 'nsdeploy-agent-mcp/v1',
@@ -164,7 +246,6 @@ function manifest(input: ManifestInput) {
       available: false,
       reason: 'This is a static bundle; a public MCP facade requires an application host.',
     },
-    theme: { primary: '#0b57d0' },
     linking: {
       protocol: 'nsdeploy-link/v1',
       exports: [
@@ -238,19 +319,31 @@ async function buildDesk(env: EnvName, out: string): Promise<void> {
     .map((p) => `<a href="${escapeHtml(p.base)}">${escapeHtml(p.name)}</a>`)
     .join(', ');
   const repo = config.repositoryUrl ? ` <a href="${escapeHtml(config.repositoryUrl)}">Source code</a>.` : '';
-  const html = fill(await readFile(source('desk/index.html'), 'utf8'), {
-    '<!--PUBLISHER_LINKS-->': links,
-    '<!--REPO_LINK-->': repo,
-  });
-  await writeCommon(out, DESK_NETWORK, html);
+  const html = await page(
+    source('desk/index.html'),
+    { '<!--PUBLISHER_LINKS-->': links, '<!--REPO_LINK-->': repo },
+    {
+      title: 'Ask the assistant',
+      note: 'Your messages and the plan data it reads go to the AI provider you choose.',
+      launcher: 'Ask the assistant',
+      chips: CHIPS.desk,
+    },
+  );
+  const common = {
+    styles: [source('desk/theme.css')],
+    icon: source('shared/favicon.svg'),
+  };
+  await writeCommon(env, out, { networkName: DESK_NETWORK, html, ...common });
   await writeFile(path.join(out, `${DESK_NETWORK}.hocon`), hocon);
 
-  await cp(source('desk/publish.html'), path.join(out, 'publish.html'));
+  await writeFile(path.join(out, 'publish.html'), await page(source('desk/publish.html'), {}));
   await bundle(env, source('desk/src/publish.tsx'), path.join(out, 'publish.js'));
   await bundle(env, source('desk/src/app.tsx'), path.join(out, 'app.js'));
   await bundle(env, source('desk/src/site.ts'), path.join(out, 'site.js'), [sharedInstance]);
   await bundle(env, source('desk/src/site-actions.ts'), path.join(out, 'site-actions.js'), [sharedInstance]);
   await bundle(env, path.join(ROOT, 'src/kit/index.ts'), path.join(out, 'errata-kit.js'));
+  // Other sites load this one, so it is served to them like the kit.
+  await bundle(env, source('embed/errata-notices.ts'), path.join(out, 'errata-notices.js'));
 
   await writeJson(
     path.join(out, 'agent-manifest.json'),
@@ -266,34 +359,53 @@ async function buildDesk(env: EnvName, out: string): Promise<void> {
   await writeHosting(
     out,
     DESK_NETWORK,
-    ['errata-kit.js'],
+    ['errata-kit.js', 'errata-notices.js'],
     config.publishers.map((p) => new URL(p.base).origin),
   );
 }
 
 async function buildPublisher(env: EnvName, info: PublisherInfo, out: string): Promise<void> {
   await mkdir(path.join(out, 'bridge'), { recursive: true });
-  const tokens = {
+  const service = SERVICES[info.key];
+  const hocon = fill(await readFile(source('publisher/network.hocon'), 'utf8'), {
     __NAME__: info.name,
     __SAMPLE__: info.sample,
+    __TASK__: info.task,
     __PREFIX__: info.prefix,
+    __NOUN__: service.noun,
+    __FILL__: service.fill,
+    __SEND__: service.send,
     __MODEL__: readSitesFile().model,
-  };
-  const hocon = fill(await readFile(source('publisher/network.hocon'), 'utf8'), tokens);
-  const html = fill(await readFile(source('publisher/index.html'), 'utf8'), {
-    '{{NAME}}': escapeHtml(info.name),
-    '{{TAGLINE}}': escapeHtml(info.tagline),
-    '{{SAMPLE}}': escapeHtml(info.sample),
-    '{{DESK_URL}}': escapeHtml(baseUrls(env).desk),
   });
-  await writeCommon(out, info.network, html);
+  const html = await page(
+    source('publisher/pages', `${info.key}.html`),
+    {
+      '{{NAME}}': escapeHtml(info.name),
+      '{{TAGLINE}}': escapeHtml(info.tagline),
+      '{{DESK_URL}}': escapeHtml(baseUrls(env).desk),
+    },
+    {
+      title: `Ask ${info.name}`,
+      note: 'Your messages and what it reads on this page go to the AI provider you choose.',
+      launcher: 'Ask us',
+      chips: CHIPS[info.key],
+    },
+  );
+  await writeCommon(env, out, {
+    networkName: info.network,
+    html,
+    styles: [source('publisher/styles/site.css'), source('publisher/styles', `${info.key}.css`)],
+    icon: source('publisher/pages', `${info.key}.svg`),
+  });
   await writeFile(path.join(out, `${info.network}.hocon`), hocon);
   for (const feed of FEEDS) await cp(source('publisher/feeds', info.key, feed), path.join(out, feed));
   await buildCalendars(env, info, out);
 
   await bundle(env, source('publisher/src/app.tsx'), path.join(out, 'app.js'));
-  await bundle(env, source('publisher/src/site.ts'), path.join(out, 'site.js'));
-  await bundle(env, source('publisher/src/site-actions.ts'), path.join(out, 'site-actions.js'));
+  await bundle(env, source('publisher/src/site.ts'), path.join(out, 'site.js'), [sharedInstance]);
+  await bundle(env, source('publisher/src/site-actions.ts'), path.join(out, 'site-actions.js'), [
+    sharedInstance,
+  ]);
   // Before buildNetwork, which names the bridge module only when it exists.
   await bundle(env, source('publisher/src/bridge-actions.ts'), path.join(out, 'bridge/bridge-actions.js'));
 
@@ -303,7 +415,7 @@ async function buildPublisher(env: EnvName, info: PublisherInfo, out: string): P
       brand: `${info.name} Assistant`,
       networkName: info.network,
       network: await parseNetwork(hocon),
-      agentTools: PUBLISHER_ACTIONS,
+      agentTools: [...PUBLISHER_ACTIONS, service.fill, service.send],
       allowedPeers: [],
       errataFeed: './errata.json',
     }),

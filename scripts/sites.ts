@@ -29,7 +29,9 @@ export interface PublisherInfo {
   /** Prefix of the agent names in this publisher's network. */
   prefix: string;
   tagline: string;
+  /** A question and a request to try, listed with the network. */
   sample: string;
+  task: string;
 }
 
 export const PUBLISHER_INFO: PublisherInfo[] = [
@@ -40,6 +42,7 @@ export const PUBLISHER_INFO: PublisherInfo[] = [
     prefix: 'benefits',
     tagline: 'County help for older residents and the people who look after them.',
     sample: 'When do home support grant applications close?',
+    task: 'Fill in a home support application for me.',
   },
   {
     key: 'clinic',
@@ -48,6 +51,7 @@ export const PUBLISHER_INFO: PublisherInfo[] = [
     prefix: 'clinic',
     tagline: 'A neighbourhood family clinic.',
     sample: 'What should we bring to a first visit?',
+    task: 'Request a check-up for me.',
   },
   {
     key: 'transit',
@@ -56,6 +60,7 @@ export const PUBLISHER_INFO: PublisherInfo[] = [
     prefix: 'ride',
     tagline: 'Door-to-door rides for older and disabled residents.',
     sample: 'How far ahead must a ride be booked?',
+    task: 'Book me a ride to the clinic.',
   },
 ];
 

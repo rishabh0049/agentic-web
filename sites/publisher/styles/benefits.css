@@ -1,0 +1,33 @@
+/* Wrenfield Aging Services: a county office with a warm face. Plum, terracotta, serif. */
+:root {
+  --bg: light-dark(#faf6f3, #181217);
+  --card: light-dark(#ffffff, #211a20);
+  --surface: light-dark(#f3ebef, #2b222a);
+  --ink: light-dark(#2a1c29, #f2e9f0);
+  --muted: light-dark(#665664, #bcaeba);
+  --line: light-dark(#eadfe6, #372c35);
+  --outline: light-dark(#8d7d8b, #826f80);
+  --brand: light-dark(#5f2a5c, #d29acd);
+  --brand-ink: light-dark(#ffffff, #24101f);
+  --brand-text: light-dark(#6d2f69, #e5b4e0);
+  --tonal: light-dark(#f6e2f1, #43273f);
+  --tonal-ink: light-dark(#40153d, #f8dcf4);
+  --radius: 10px;
+  --btn-radius: 8px;
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  --art-sky: light-dark(#fbeadd, #2f2330);
+  --art-sun: light-dark(#f2b35c, #e8a552);
+  --art-ground: light-dark(#dfc9d6, #4a364a);
+  --art-path: light-dark(#f6e9d8, #6b5566);
+  --art-leaf: light-dark(#7c9a6a, #6f8f63);
+  --art-trunk: light-dark(#8a6248, #7a5a46);
+}
+.org-hero h1 {
+  font-weight: 700;
+}
+header.site {
+  border-bottom: 3px solid var(--brand);
+}
+.eyebrow {
+  color: var(--brand-text);
+}
