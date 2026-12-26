@@ -42,13 +42,29 @@ test('public files can be read by other sites, pages cannot be framed', async ({
   expect((await request.get(`${PUBLISHER.benefits}does-not-exist`)).status()).toBe(404);
 });
 
-test('the assistant panel does not overlap its settings', async ({ page }) => {
+test('the chat and the AI settings are each one press away', async ({ page }) => {
   for (const url of ['/', PUBLISHER.benefits]) {
     await page.goto(url);
-    const input = page.locator('#ns-input');
-    await expect(input).toBeVisible();
-    const inputBox = await input.boundingBox();
-    const settings = await page.locator('[data-ns-slot="settings"]').boundingBox();
-    expect(settings?.y).toBeGreaterThanOrEqual((inputBox?.y ?? 0) + (inputBox?.height ?? 0));
+    // The desk opens beside the plan; an organisation's page waits to be asked.
+    if (url !== '/') {
+      await expect(page.locator('#assistant')).toBeHidden();
+      await page.getByRole('button', { name: 'Ask us' }).click();
+    }
+    await expect(page.locator('#ns-input')).toBeInViewport();
+    await expect(page.locator('#ns-key')).toBeHidden();
+    await page.getByRole('button', { name: 'AI settings' }).click();
+    await expect(page.locator('#ns-key')).toBeInViewport();
+    await expect(page.locator('#ns-input')).toBeHidden();
+    await page.getByRole('button', { name: 'Chat', exact: true }).click();
+    await page.getByRole('button', { name: 'Connect an AI provider' }).click();
+    await expect(page.locator('#ns-key')).toBeFocused();
   }
+});
+
+test('each organisation has its own assistant button and questions', async ({ page }) => {
+  await page.goto(PUBLISHER.transit);
+  await page.getByRole('button', { name: 'Ask our assistant' }).click();
+  await expect(page.locator('#assistant')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ask Wrenfield Dial-a-Ride' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Book a ride' })).toBeVisible();
 });

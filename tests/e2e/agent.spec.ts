@@ -2,6 +2,7 @@
  * The agent path, with a scripted stand-in for the model. Everything else is real: the
  * official runtime, our networks and actions, the consent card, and the partner's bridge.
  */
+import AxeBuilder from '@axe-core/playwright';
 import { dialog, expect, startDemo, steps, test } from './fixtures.ts';
 import { chat, connect, once, say, scriptModel } from './model.ts';
 
@@ -138,4 +139,92 @@ test('a link in a reply shows where it really leads', async ({ page }) => {
   await expect(chat(page).getByRole('link', { name: /Open Wrenfield/ })).toHaveText(
     'Open Wrenfield (attacker.example)',
   );
+});
+
+test('the agent asks for a date in a form, then fixes the broken step once confirmed', async ({ page }) => {
+  let stepId = '';
+  const form = () => ({
+    presentation: {
+      version: 1,
+      components: [
+        {
+          id: stepId,
+          kind: 'form',
+          title: 'Send the home support application',
+          schema: {
+            type: 'object',
+            properties: { actOn: { type: 'string', format: 'date', title: 'Date you will act' } },
+            required: ['actOn'],
+          },
+          submitLabel: 'Use this date',
+        },
+      ],
+    },
+  });
+  await scriptModel(page, (turn) => {
+    // The form's own id brings the step back, so nothing has to be read a second time.
+    const answered = /CRUSE interaction: .*"componentId":"([^"]+)"/.exec(turn.message)?.[1];
+    if (answered) {
+      return turn.toolResult === null
+        ? { tool: 'website_update_plan_step', args: { stepId: answered, actOn: '2027-03-04' } }
+        : { text: 'Your plan is fixed.' };
+    }
+    if (turn.toolResult === null) return { tool: 'website_get_care_record', args: {} };
+    if (turn.toolResult.includes('savedNotices')) {
+      stepId = /stepId\\?":\s*\\?"([^"\\]+)/.exec(turn.toolResult)?.[1] ?? '';
+      return { tool: 'render_cruse', args: form() };
+    }
+    return { text: 'Which day will you send it?' };
+  });
+  await startDemo(page);
+  await page.getByRole('button', { name: 'Jump one week ahead' }).click();
+  await page.getByRole('button', { name: 'Check for corrections' }).click();
+  await expect(page.getByTestId('summary')).toHaveText('1 of 3 steps must be redone.');
+  await connect(page);
+
+  await page.getByRole('button', { name: 'Fix the broken step' }).click();
+  await chat(page).getByLabel('Date you will act').fill('2027-03-04');
+  await chat(page).getByRole('button', { name: 'Use this date' }).click();
+  await expect(dialog(page)).toContainText('Change this step?');
+  await expect(dialog(page)).toContainText('5 March 2027');
+  await expect(dialog(page)).toContainText('2027-03-04');
+  await dialog(page).getByRole('button', { name: 'Change the step' }).click();
+  await expect(chat(page)).toContainText('Your plan is fixed.');
+  await expect(page.getByTestId('summary')).toHaveText('Some notices changed, and your plan still works.');
+});
+
+test.describe('dark theme', () => {
+  test.use({ colorScheme: 'dark' });
+
+  test('a form drawn in the chat stays readable', async ({ page }) => {
+    await scriptModel(page, (turn) =>
+      turn.toolResult === null
+        ? {
+            tool: 'render_cruse',
+            args: {
+              presentation: {
+                version: 1,
+                components: [
+                  {
+                    id: 'plan',
+                    kind: 'form',
+                    title: 'Send the application',
+                    schema: {
+                      type: 'object',
+                      properties: { actOn: { type: 'string', format: 'date', title: 'Date you will act' } },
+                    },
+                  },
+                ],
+              },
+            },
+          }
+        : { text: 'Which day?' },
+    );
+    await startDemo(page);
+    await connect(page);
+    await say(page, 'Fix the step that no longer works.');
+    await expect(chat(page).getByLabel('Date you will act')).toBeVisible();
+    const result = await new AxeBuilder({ page }).include('#ns-msgs').withRules(['color-contrast']).analyze();
+    expect(result.violations).toEqual([]);
+  });
 });

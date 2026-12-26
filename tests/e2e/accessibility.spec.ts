@@ -31,11 +31,33 @@ for (const colorScheme of ['light', 'dark'] as const) {
       expect(await violations(page)).toEqual([]);
     });
 
-    test('publisher page', async ({ page }) => {
+    for (const [name, url] of Object.entries(PUBLISHER)) {
+      test(`${name} website, with a form that has problems and a later week`, async ({ page }) => {
+        await page.goto(url);
+        await expect(page.getByTestId('verified')).toBeVisible();
+        expect(await violations(page)).toEqual([]);
+        await page.locator('#request form button[type="submit"]').click();
+        await expect(page.locator('#request [aria-invalid]').first()).toBeFocused();
+        expect(await violations(page)).toEqual([]);
+        await page.getByLabel('Demo: show this page one week later').check();
+        await expect(page.getByTestId('verified')).toBeVisible();
+        expect(await violations(page)).toEqual([]);
+      });
+    }
+
+    test('an application the new deadline affects, and the question on the desk', async ({ page }) => {
       await page.goto(PUBLISHER.benefits);
-      await expect(page.getByTestId('verified')).toBeVisible();
+      await page.getByLabel('Your first name').fill('Sam');
+      await page.getByLabel('What would help most').selectOption('Meals delivered');
+      await page.getByLabel('Day you will bring your documents').fill('2027-03-19');
+      await page.getByRole('button', { name: 'Send application' }).click();
       await page.getByLabel('Demo: show this page one week later').check();
-      await expect(page.getByTestId('correction')).toBeVisible();
+      await expect(page.getByTestId('sent')).toContainText('Needs a new day');
+      expect(await violations(page)).toEqual([]);
+
+      const href = await page.getByRole('link', { name: 'Watch this date in Errata' }).getAttribute('href');
+      await page.goto(href!);
+      await expect(dialog(page)).toContainText('Add this to your plan?');
       expect(await violations(page)).toEqual([]);
     });
   });

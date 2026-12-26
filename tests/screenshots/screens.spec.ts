@@ -1,10 +1,10 @@
 /** Regenerates docs/images, so that the guide never shows a page that no longer exists. */
 import { dialog, expect, PUBLISHER, startDemo, steps, test, weekLater } from '../e2e/fixtures.ts';
-import { chat, connect, say, scriptModel } from '../e2e/model.ts';
+import { chat, connect, once, say, scriptModel } from '../e2e/model.ts';
 
 const image = (name: string) => `docs/images/${name}.png`;
 
-test.use({ viewport: { width: 1100, height: 900 }, colorScheme: 'light' });
+test.use({ viewport: { width: 1440, height: 900 }, colorScheme: 'light' });
 
 test.beforeEach(async ({ page }) => {
   // The same date in every run, so that the images only change when the pages do.
@@ -46,12 +46,63 @@ test('the walkthrough', async ({ page }) => {
     .screenshot({ animations: 'disabled', path: image('add-own') });
 });
 
-test('a publisher page', async ({ page }) => {
+test('an organisation website, and a correction to what was sent', async ({ page }) => {
   await page.goto(PUBLISHER.benefits);
-  await page.getByLabel('Demo: show this page one week later').check();
-  await expect(page.getByTestId('correction')).toHaveCount(1);
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(page.getByTestId('verified')).toBeVisible();
+  await expect(page.locator('#assistant-status')).not.toContainText('Connecting');
   await page.screenshot({ animations: 'disabled', path: image('publisher') });
+
+  await page.getByLabel('Your first name').fill('Sam');
+  await page.getByLabel('What would help most').selectOption('Meals delivered');
+  await page.getByLabel('Day you will bring your documents').fill('2027-03-19');
+  await page.getByRole('button', { name: 'Send application' }).click();
+  await page.getByLabel('Demo: show this page one week later').check();
+  await expect(page.getByTestId('sent')).toContainText('Needs a new day');
+  await page.locator('#request').screenshot({ animations: 'disabled', path: image('corrected') });
+
+  const href = await page.getByRole('link', { name: 'Watch this date in Errata' }).getAttribute('href');
+  await page.goto(href ?? '/');
+  await expect(dialog(page)).toBeVisible();
+  await page.screenshot({ animations: 'disabled', path: image('watch') });
+});
+
+test('the other two organisations', async ({ page }) => {
+  for (const [name, url] of [
+    ['clinic', PUBLISHER.clinic],
+    ['transit', PUBLISHER.transit],
+  ] as const) {
+    await page.goto(url);
+    await expect(page.getByTestId('verified')).toBeVisible();
+    await expect(page.locator('#assistant-status')).not.toContainText('Connecting');
+    await page.screenshot({ animations: 'disabled', path: image(name) });
+  }
+});
+
+test('the assistant asking before it sends', async ({ page }) => {
+  await scriptModel(
+    page,
+    once(
+      'website_book_ride',
+      {
+        firstName: 'Sam',
+        pickup: '12 Mill Lane',
+        destination: 'Cedar Grove Family Clinic',
+        time: '09:00',
+        date: '2027-02-15',
+      },
+      'Booked. Your reference is **DR-1**.',
+    ),
+  );
+  await page.goto(PUBLISHER.transit);
+  await page.getByRole('button', { name: 'Ask us' }).click();
+  await connect(page);
+  await say(page, 'Book a ride to the clinic for Sam on 15 February at 09:00, from 12 Mill Lane.');
+  await expect(dialog(page)).toBeVisible();
+  await page.screenshot({ animations: 'disabled', path: image('ask-send') });
+  await dialog(page).getByRole('button', { name: 'Book this ride' }).click();
+  await expect(chat(page)).toContainText('DR-1');
+  await expect(page.getByTestId('sent')).toBeInViewport();
+  await page.screenshot({ animations: 'disabled', path: image('booked') });
 });
 
 test('ways to hear about a change', async ({ page }) => {
@@ -72,6 +123,39 @@ test('publishing from the browser', async ({ page }) => {
   await expect(page.getByTestId('own-notice')).toBeVisible();
   await page.getByRole('button', { name: 'Dismiss' }).click();
   await page.screenshot({ animations: 'disabled', path: image('publish') });
+});
+
+test('the assistant asking for a date in a form', async ({ page }) => {
+  await scriptModel(page, (turn) =>
+    turn.toolResult === null
+      ? {
+          tool: 'render_cruse',
+          args: {
+            presentation: {
+              version: 1,
+              components: [
+                {
+                  id: 'plan',
+                  kind: 'form',
+                  title: 'Send the home support application',
+                  schema: {
+                    type: 'object',
+                    properties: { actOn: { type: 'string', format: 'date', title: 'Date you will act' } },
+                    required: ['actOn'],
+                  },
+                  submitLabel: 'Use this date',
+                },
+              ],
+            },
+          },
+        }
+      : { text: 'The deadline moved to 5 March. Which day will you send it?' },
+  );
+  await startDemo(page);
+  await connect(page);
+  await say(page, 'Fix the step that no longer works.');
+  await expect(chat(page).getByRole('button', { name: 'Use this date' })).toBeVisible();
+  await chat(page).screenshot({ animations: 'disabled', path: image('agent-form') });
 });
 
 test('asking another organisation', async ({ page }) => {

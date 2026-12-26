@@ -83,11 +83,15 @@ test('a follow link only fills in the address', async ({ page }) => {
   page.on('request', (request) => {
     if (!request.url().startsWith('http://localhost:4170')) outside.push(request.url());
   });
+  // Leaving while the assistant is still loading would be reported as its failure.
+  const loaded = () => expect(page.locator('#assistant-status')).toContainText('add your AI provider key');
   await page.goto(`/#follow=${encodeURIComponent('https://county.example/aging/')}`);
   await expect(page.getByLabel(/^Follow another site/)).toHaveValue('https://county.example/aging/');
+  await loaded();
   await page.goto('about:blank');
   await page.goto(`/#follow=${encodeURIComponent('javascript:alert(1)')}`);
   await expect(page.getByLabel(/^Follow another site/)).toHaveValue('');
+  await loaded();
   expect(outside).toEqual([]);
 });
 

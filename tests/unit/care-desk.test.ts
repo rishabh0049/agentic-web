@@ -55,7 +55,8 @@ describe('the demo story', () => {
     const report = await desk.checkForCorrections();
     expect(report.success).toBe(true);
     expect(statuses(desk)).toEqual(['action-needed', 'still-ok', 'unchanged']);
-    expect(Object.keys(desk.getState().corrections)).toEqual([
+    // In whichever order the two sites answered.
+    expect(Object.keys(desk.getState().corrections).sort()).toEqual([
       'benefits/application-deadline@1',
       'transit/ride-booking-notice@1',
     ]);

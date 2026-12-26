@@ -3,6 +3,8 @@ import type { Page } from '@playwright/test';
 
 export interface Turn {
   system: string;
+  /** The visitor's latest message, as the model receives it. */
+  message: string;
   /** Content of the latest tool result, or null when the model is asked for the first time. */
   toolResult: string | null;
 }
@@ -44,6 +46,7 @@ export async function scriptModel(page: Page, script: (turn: Turn) => Reply): Pr
     const last = body.messages.at(-1);
     const turn: Turn = {
       system: String(body.messages[0]?.content),
+      message: String(body.messages.findLast((m) => m.role === 'user')?.content),
       toolResult: last?.role === 'tool' ? String(last.content) : null,
     };
     turns.push(turn);
@@ -57,6 +60,7 @@ export const once = (tool: string, args: object, closing: string) => (turn: Turn
   turn.toolResult === null ? { tool, args } : { text: closing };
 
 export async function connect(page: Page) {
+  await page.getByRole('button', { name: 'AI settings' }).click();
   await page.locator('#ns-key').fill('test-key-not-real');
   await page.locator('#ns-apply').click();
 }

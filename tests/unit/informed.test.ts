@@ -170,7 +170,7 @@ describe('only what was shown can be accepted', () => {
     world.web.files[url] = again.data;
     const ride = desk.getState().steps[1]!;
     await expect(desk.acknowledge(ride.id)).resolves.toMatchObject({
-      error: expect.stringContaining('changed again') as string,
+      error: expect.stringContaining('changed since') as string,
     });
     expect(desk.getState().receipts.map((r) => r.version)).toEqual([1, 1, 1]);
   });

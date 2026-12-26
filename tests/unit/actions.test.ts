@@ -49,6 +49,8 @@ describe('desk actions', () => {
       check_for_corrections: 'read',
       save_notice: 'irreversible',
       add_plan_step: 'irreversible',
+      update_plan_step: 'irreversible',
+      add_calendar_reminders: 'irreversible',
       forget_everything: 'irreversible',
     });
   });
@@ -82,6 +84,37 @@ describe('desk actions', () => {
     expect(record.publisherPages).toHaveLength(3);
     expect(await call(actions, 'forget_everything')).toEqual({ ok: true });
     expect(desk.getState().steps).toEqual([]);
+  });
+
+  it('let an agent fix the step a correction broke', async () => {
+    const { desk } = makeDesk(world);
+    const actions = deskActions(desk, CONFIG);
+    await desk.startDemo();
+    desk.advanceWeek();
+    const checked = await call(actions, 'check_for_corrections');
+    const stepId = checked.steps[0].stepId as string;
+    expect((await call(actions, 'get_care_record')).plan[0].stepId).toBe(stepId);
+
+    const late = await call(actions, 'update_plan_step', { stepId, actOn: '2027-03-19' });
+    expect(late).toMatchObject({ ok: false, reason: expect.stringContaining('5 Mar 2027') as string });
+    expect(await call(actions, 'update_plan_step', { stepId, actOn: '2027-03-05' })).toEqual({
+      ok: true,
+      updated: true,
+    });
+    expect((await call(actions, 'get_care_record')).plan[0].lastResult.status).toBe('unchanged');
+  });
+
+  it('save calendar reminders, or say there is nothing to remind about', async () => {
+    const link = { href: '', download: '', click: vi.fn() };
+    vi.stubGlobal('document', { createElement: () => link });
+    const { desk } = makeDesk(world);
+    const actions = deskActions(desk, CONFIG);
+    expect(await call(actions, 'add_calendar_reminders')).toMatchObject({ ok: false });
+    expect(link.click).not.toHaveBeenCalled();
+    await desk.startDemo();
+    expect(await call(actions, 'add_calendar_reminders')).toMatchObject({ ok: true });
+    expect(link.download).toBe('errata-reminders.ics');
+    vi.unstubAllGlobals();
   });
 
   it('answer with a reason instead of throwing', async () => {
@@ -142,6 +175,30 @@ describe('confirmation dialogs', () => {
     expect(
       describeWrite(item('save_notice', { publisher: 'ghost', noticeId: 'x' }), desk)?.contacts,
     ).toBeUndefined();
+  });
+});
+
+describe('confirmation dialogs for fixing a step and saving reminders', () => {
+  it('show the new notice, the new date and where it will go', async () => {
+    const { desk } = makeDesk(world);
+    await desk.startDemo();
+    desk.advanceWeek();
+    await desk.checkForCorrections();
+    const stepId = desk.getState().steps[0]!.id;
+    const change = describeWrite(item('update_plan_step', { stepId, actOn: '2027-03-05' }), desk);
+    expect(change?.contacts).toBe('https://benefits.example');
+    for (const value of ['Send the home support application', '5 March 2027', '2027-03-05']) {
+      expect(JSON.stringify(change?.details)).toContain(value);
+    }
+    expect(describeWrite(item('add_calendar_reminders', {}), desk)?.details).toEqual([['Plan steps', '3']]);
+  });
+
+  it('still show what was asked when the step does not exist, and contact nobody', () => {
+    const { desk } = makeDesk(world);
+    const change = describeWrite(item('update_plan_step', { stepId: 'nope', actOn: '2027-02-15' }), desk);
+    expect(change?.contacts).toBeUndefined();
+    expect(JSON.stringify(change?.details)).toContain('nope');
+    expect(JSON.stringify(change?.details)).toContain('2027-02-15');
   });
 });
 
