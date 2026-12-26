@@ -109,7 +109,7 @@ export const DEMO_STEPS: StepInput[] = [
 ];
 
 const changedAgain = () =>
-  fail('invalid', 'That notice has changed again. Read the new text, then try once more.');
+  fail('invalid', 'That notice has changed since you last saw it. Read the new text, then try again.');
 
 /** Whether everything in one record is still in the other, in the same demo week. */
 const keeps = (before: CareRecord, after: CareRecord) => {

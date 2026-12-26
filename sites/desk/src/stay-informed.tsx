@@ -1,11 +1,10 @@
 /** The ways to hear about a change without having to remember to come back. */
-import { localDate } from '../../../src/kit/dates.ts';
 import { openDialog } from '../../../src/shared/dialog.ts';
-import { download, subscribeUrl } from '../../../src/shared/download.ts';
+import { subscribeUrl } from '../../../src/shared/download.ts';
 import type { CareDesk, PublisherRef } from './care-desk.ts';
 import type { CareRecord } from './care-store.ts';
 import { config } from './instance.ts';
-import { planCalendar } from './reminders.ts';
+import { saveReminders } from './reminders.ts';
 import type { Notice } from './use-run.ts';
 
 interface Props {
@@ -26,19 +25,11 @@ export function StayInformed({ desk, record, setNotice }: Props) {
   };
 
   const remind = () => {
-    const now = new Date();
-    const calendar = planCalendar(record, {
-      today: localDate(now),
-      todayFor: (key) => desk.calendarFor(key).today,
-      stamp: now.toISOString(),
-      deskUrl: config.deskUrl,
-    });
-    if (!calendar) {
-      setNotice({ kind: 'error', text: 'Every date in your plan has passed.' });
-      return;
-    }
-    download('errata-reminders.ics', calendar, 'text/calendar');
-    setNotice({ kind: 'ok', text: 'Reminders saved. Open the file to add them to your calendar.' });
+    setNotice(
+      saveReminders(desk, config.deskUrl)
+        ? { kind: 'ok', text: 'Reminders saved. Open the file to add them to your calendar.' }
+        : { kind: 'error', text: 'Every date in your plan has passed.' },
+    );
   };
 
   const turnOn = async () => {
@@ -60,58 +51,64 @@ export function StayInformed({ desk, record, setNotice }: Props) {
       <h2 id="informed-title">Don’t rely on remembering</h2>
       <p className="muted">Errata cannot message you while this page is closed. Your calendar can.</p>
 
-      <h3>Reminders for your dates</h3>
-      <p className="muted">
-        One before each date, and a weekly one to check. The file holds your step titles.
-      </p>
-      <button type="button" className="button primary" onClick={remind}>
-        Add to my calendar
-      </button>
-
-      <h3>Changes sent to your calendar</h3>
-      <p className="muted">
-        Subscribe once. Your calendar app then looks for changes by itself, often within a day, without this
-        page. A followed site must publish a calendar for its link to work.
-      </p>
-      <ul className="links">
-        {involved.map((p) => (
-          <li key={p.key}>
-            <a href={subscribeUrl(calendarOf(p))}>Subscribe to {p.name}</a>
-          </li>
-        ))}
-      </ul>
-      <details>
-        <summary>Using Google Calendar?</summary>
-        <p className="muted">Choose “Other calendars”, then “From URL”, and paste an address:</p>
-        {involved.map((p) => (
-          <code key={p.key} className="address">
-            {calendarOf(p)}
-          </code>
-        ))}
-      </details>
-
-      <h3>When you open this page</h3>
-      <label className="check">
-        <input
-          type="checkbox"
-          checked={watching}
-          onChange={(e) => (e.target.checked ? void turnOn() : desk.setWatch([]))}
-        />
-        Check for me automatically
-      </label>
-      {missing.map((p) => (
-        <p key={p.key} className="notice-row">
-          <span className="muted">{p.name} is not checked automatically yet.</span>
-          <button
-            type="button"
-            className="button"
-            aria-label={`Include ${p.name}`}
-            onClick={() => desk.setWatch([...record.watch, p.origin])}
-          >
-            Include
+      <div className="ways">
+        <div>
+          <h3>Reminders for your dates</h3>
+          <p className="muted">
+            One before each date, and a weekly one to check. The file holds your step titles.
+          </p>
+          <button type="button" className="button primary" onClick={remind}>
+            Add to my calendar
           </button>
-        </p>
-      ))}
+        </div>
+        <div>
+          <h3>Changes sent to your calendar</h3>
+          <p className="muted">
+            Subscribe once. Your calendar app then looks for changes by itself, often within a day, without
+            this page. A followed site must publish a calendar for its link to work.
+          </p>
+          <ul className="links">
+            {involved.map((p) => (
+              <li key={p.key}>
+                <a href={subscribeUrl(calendarOf(p))}>Subscribe to {p.name}</a>
+              </li>
+            ))}
+          </ul>
+          <details>
+            <summary>Using a calendar on the web?</summary>
+            <p className="muted">Choose to add a calendar from a URL, and paste an address:</p>
+            {involved.map((p) => (
+              <code key={p.key} className="address">
+                {calendarOf(p)}
+              </code>
+            ))}
+          </details>
+        </div>
+        <div>
+          <h3>When you open this page</h3>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={watching}
+              onChange={(e) => (e.target.checked ? void turnOn() : desk.setWatch([]))}
+            />
+            Check for me automatically
+          </label>
+          {missing.map((p) => (
+            <p key={p.key} className="notice-row">
+              <span className="muted">{p.name} is not checked automatically yet.</span>
+              <button
+                type="button"
+                className="button"
+                aria-label={`Include ${p.name}`}
+                onClick={() => desk.setWatch([...record.watch, p.origin])}
+              >
+                Include
+              </button>
+            </p>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

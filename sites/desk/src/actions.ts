@@ -3,9 +3,24 @@ import { demoDay } from '../../../src/shared/demo-calendar.ts';
 import type { ActionDefinition, ActionRegistry, ReviewItem } from '../../../src/shared/runtime-types.ts';
 import type { SiteConfig } from '../../../src/shared/site-config.ts';
 import type { CareDesk, DeskResult } from './care-desk.ts';
+import { saveReminders } from './reminders.ts';
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 const optionalText = (value: unknown): string | undefined => (typeof value === 'string' ? value : undefined);
+const optionalList = (value: unknown): string[] | undefined =>
+  Array.isArray(value) ? value.filter((x): x is string => typeof x === 'string') : undefined;
+
+/** What a plan step takes from the visitor, whether it is new or being fixed. */
+const dateProperties = {
+  actOn: { type: 'string', format: 'date', description: 'Date the visitor will act or book, YYYY-MM-DD.' },
+  eventOn: { type: 'string', format: 'date', description: 'Date of the ride or visit, YYYY-MM-DD.' },
+  have: {
+    type: 'array',
+    maxItems: 30,
+    items: { type: 'string', maxLength: 80 },
+    description: 'Items the visitor already has, for a checklist notice.',
+  },
+};
 
 function refused(result: { error: string }) {
   return { ok: false, reason: result.error };
@@ -28,6 +43,12 @@ export function deskActions(desk: CareDesk, config: SiteConfig): ActionDefinitio
     enum: config.publishers.flatMap((p) => p.noticeIds),
     description: 'A notice id that the publisher lists.',
   };
+  const newNotices = () =>
+    (desk.getState().lastCheck?.news ?? []).map(({ publisherName, title, statement }) => ({
+      publisher: publisherName,
+      title,
+      statement,
+    }));
   return [
     {
       name: 'get_care_record',
@@ -49,7 +70,9 @@ export function deskActions(desk: CareDesk, config: SiteConfig): ActionDefinitio
             nowSays: record.corrections[r.id]?.statement ?? null,
           })),
           lastCheckedAt: record.lastCheck?.checkedAt ?? null,
+          newNotices: newNotices(),
           plan: record.steps.map((s) => ({
+            stepId: s.id,
             title: s.title,
             restsOn: s.receiptId,
             check: s.check,
@@ -90,7 +113,10 @@ export function deskActions(desk: CareDesk, config: SiteConfig): ActionDefinitio
       inputSchema: noArguments,
       execute: async () =>
         answer(await desk.checkForCorrections(), (report) => ({
-          steps: desk.getState().steps.map((s) => ({ title: s.title, ...report.results[s.id] })),
+          steps: desk
+            .getState()
+            .steps.map((s) => ({ stepId: s.id, title: s.title, ...report.results[s.id] })),
+          newNotices: newNotices(),
           couldNotVerify: report.problems,
           notRefreshedInTime: report.stale,
         })),
@@ -124,18 +150,7 @@ export function deskActions(desk: CareDesk, config: SiteConfig): ActionDefinitio
           title: { type: 'string', minLength: 1, maxLength: 120, description: 'Short name of the step.' },
           publisher,
           noticeId,
-          actOn: {
-            type: 'string',
-            format: 'date',
-            description: 'Date the visitor will act or book, YYYY-MM-DD.',
-          },
-          eventOn: { type: 'string', format: 'date', description: 'Date of the ride or visit, YYYY-MM-DD.' },
-          have: {
-            type: 'array',
-            maxItems: 30,
-            items: { type: 'string', maxLength: 80 },
-            description: 'Items the visitor already has, for a checklist notice.',
-          },
+          ...dateProperties,
         },
       },
       execute: (args) =>
@@ -146,12 +161,42 @@ export function deskActions(desk: CareDesk, config: SiteConfig): ActionDefinitio
             noticeId: text(args.noticeId),
             actOn: optionalText(args.actOn),
             eventOn: optionalText(args.eventOn),
-            have: Array.isArray(args.have)
-              ? args.have.filter((x): x is string => typeof x === 'string')
-              : undefined,
+            have: optionalList(args.have),
           }),
           () => ({ added: true }),
         ),
+    },
+    {
+      name: 'update_plan_step',
+      description:
+        'Fix a plan step after a correction: give it new dates under the current notice. Take stepId from get_care_record. Deadline notices need actOn. Lead-time notices need actOn and eventOn. The visitor confirms first.',
+      effect: 'irreversible',
+      inputSchema: {
+        type: 'object',
+        required: ['stepId'],
+        additionalProperties: false,
+        properties: { stepId: { type: 'string', maxLength: 80 }, ...dateProperties },
+      },
+      execute: async (args) =>
+        answer(
+          await desk.updateStep(text(args.stepId), {
+            actOn: optionalText(args.actOn),
+            eventOn: optionalText(args.eventOn),
+            have: optionalList(args.have),
+          }),
+          () => ({ updated: true }),
+        ),
+    },
+    {
+      name: 'add_calendar_reminders',
+      description:
+        "Save a calendar file with reminders before the visitor's planned dates and a weekly check. Use when they ask to be reminded. The visitor confirms first.",
+      effect: 'irreversible',
+      inputSchema: noArguments,
+      execute: () =>
+        saveReminders(desk, config.deskUrl)
+          ? { ok: true, file: 'errata-reminders.ics', next: 'The visitor opens the file to add it.' }
+          : { ok: false, reason: 'No date in the plan is still ahead.' },
     },
     {
       name: 'forget_everything',
@@ -178,6 +223,15 @@ export interface Review {
   confirm: string;
   /** Origin the action will contact once confirmed, if any. */
   contacts?: string;
+}
+
+/** The dates a write would save, for the visitor to read before agreeing. */
+function dateDetails(args: Record<string, unknown>): [string, string][] {
+  const details: [string, string][] = [];
+  if (args.actOn) details.push(['You act or book on', text(args.actOn)]);
+  if (args.eventOn) details.push(['Needed on', text(args.eventOn)]);
+  if (Array.isArray(args.have)) details.push(['You have', args.have.join(', ')]);
+  return details;
 }
 
 /** The words of the confirmation dialog for one of the desk's own writes. */
@@ -208,16 +262,52 @@ export function describeWrite(item: ReviewItem, desk: CareDesk): Review | null {
       ['Step', text(args.title)],
       ['Publisher', who],
       ['Notice', text(args.noticeId)],
+      ...dateDetails(args),
     ];
-    if (args.actOn) details.push(['You act or book on', text(args.actOn)]);
-    if (args.eventOn) details.push(['Needed on', text(args.eventOn)]);
-    if (Array.isArray(args.have)) details.push(['You have', args.have.join(', ')]);
     return {
       title: 'Add this step to your plan?',
       message: 'It is saved only in this browser.',
       details,
       technical,
       confirm: 'Add the step',
+    };
+  }
+  if (item.action === 'update_plan_step') {
+    const { steps, receipts, corrections } = desk.getState();
+    const step = steps.find((s) => s.id === args.stepId);
+    const receipt = step && receipts.find((r) => r.id === step.receiptId);
+    const origin = receipt && desk.publisher(receipt.publisherKey)?.origin;
+    return {
+      title: 'Change this step?',
+      message: origin
+        ? `Errata will contact ${origin}, check the newest notice and save your new dates.`
+        : 'That step is not in your plan, so nothing will change.',
+      details: [
+        ['Step', step?.title ?? text(args.stepId)],
+        ...(receipt
+          ? ([
+              ['Publisher', receipt.publisherName],
+              [
+                // Only a notice read as newer may be called what it says now.
+                corrections[receipt.id] ? 'It now says' : 'You were told',
+                (corrections[receipt.id] ?? receipt).statement,
+              ],
+            ] satisfies [string, string][])
+          : []),
+        ...dateDetails(args),
+      ],
+      technical,
+      confirm: 'Change the step',
+      ...(origin ? { contacts: origin } : {}),
+    };
+  }
+  if (item.action === 'add_calendar_reminders') {
+    return {
+      title: 'Save calendar reminders?',
+      message: 'A file with your step titles and dates is saved on this device. Nothing is sent anywhere.',
+      details: [['Plan steps', String(desk.getState().steps.length)]],
+      technical,
+      confirm: 'Save the file',
     };
   }
   if (item.action === 'forget_everything') {

@@ -443,6 +443,16 @@ function App() {
               as current until {formatDate(studio.feed.validUntil)}.
             </p>
           </section>
+          <section className="card" aria-labelledby="show-title">
+            <h2 id="show-title">Show the notices on your website</h2>
+            <p>
+              Paste this into any page. It checks the signature in the reader’s browser and lists your
+              notices, what changed and a calendar link. You can also download the script and serve it
+              yourself.
+            </p>
+            <code className="address">{`<script type="module" src="${new URL('errata-notices.js', location.href).href}"></script>`}</code>
+            <code className="address">{'<errata-notices src="/errata.json"></errata-notices>'}</code>
+          </section>
           <div className="columns">
             <Editor
               // A fresh form for each notice corrected.

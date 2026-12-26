@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f8fafd" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#111314" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f7f3ea" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#151210" media="(prefers-color-scheme: dark)" />
     <title>Publish notices with Errata</title>
     <meta
       name="description"
@@ -12,19 +12,23 @@
     />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
+    <script src="theme.js"></script>
     <script type="module" src="publish.js"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site">
       <div class="wrap">
-        <a class="logo" href="./"><img src="favicon.svg" alt="" /><span>Errata Care Desk</span></a>
+        <a class="logo" href="./"
+          ><img src="favicon.svg" alt="" /><span>Errata <em>Care Desk</em></span></a
+        >
         <nav aria-label="Pages">
           <a href="./">Back to the desk</a>
         </nav>
+        <!--THEME_TOGGLE-->
       </div>
     </header>
-    <main id="main" class="wrap">
+    <main id="main" class="wrap narrow">
       <h1>Publish notices people can rely on</h1>
       <p class="lead">
         Make the two files your website needs. Everything happens in this browser, and your signing key is

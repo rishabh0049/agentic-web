@@ -1,0 +1,100 @@
+/*
+ * Errata Care Desk: a printed corrections slip. Warm paper and ink, serif headings, a
+ * proofreader's red for what was struck out and a highlighter for what replaces it.
+ */
+:root {
+  --bg: light-dark(#f7f3ea, #151210);
+  --card: light-dark(#fffdf8, #1f1b16);
+  --surface: light-dark(#efe9da, #29241d);
+  --ink: light-dark(#221d16, #f1eadd);
+  --muted: light-dark(#5d5447, #b6ab99);
+  --line: light-dark(#e0d8c5, #383128);
+  --outline: light-dark(#857a67, #81755f);
+  --brand: light-dark(#2a231b, #f1eadd);
+  --brand-ink: light-dark(#fffdf8, #1a1611);
+  --brand-text: light-dark(#9a271c, #ffa393);
+  --tonal: light-dark(#ffe98f, #4d400c);
+  --tonal-ink: light-dark(#312700, #fff0ad);
+  --good: light-dark(#1b6435, #82d99e);
+  --good-bg: light-dark(#e4efdc, #18291b);
+  --warn: light-dark(#734600, #f3c363);
+  --warn-bg: light-dark(#fcedc4, #2f2510);
+  --bad: light-dark(#9f271c, #ffa393);
+  --bad-bg: light-dark(#fbe4dd, #371c18);
+  --snack: light-dark(#231e17, #f1eadd);
+  --snack-ink: light-dark(#f7f3ea, #1a1611);
+  --radius: 6px;
+  --btn-radius: 4px;
+  --shadow-1: 0 1px 2px light-dark(rgb(70 50 10 / 7%), rgb(0 0 0 / 35%));
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+}
+.logo {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.logo em {
+  color: var(--muted);
+  font-weight: 400;
+}
+header.site {
+  border-bottom: 3px double var(--outline);
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 3.6vw, 2.9rem);
+  font-weight: 700;
+}
+.hero mark {
+  background: linear-gradient(transparent 58%, var(--tonal) 58%);
+  color: inherit;
+}
+
+/* The demo's controls: there when wanted, and out of the way of the plan. */
+.demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  margin-bottom: 24px;
+  padding: 10px 14px;
+  border: 1px dashed var(--outline);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.demo-name {
+  margin: 0;
+  color: var(--brand-text);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.demo ol.stages {
+  flex: 1 1 auto;
+}
+.demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.demo-note {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* Struck out, then highlighted: the whole idea of an erratum. */
+.change > div {
+  border-left: 3px solid var(--line);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.change > .now {
+  border-left-color: var(--tonal-ink);
+  box-shadow: none;
+}
+s {
+  text-decoration-color: var(--bad);
+  text-decoration-thickness: 2px;
+}

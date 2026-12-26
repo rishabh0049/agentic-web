@@ -15,15 +15,17 @@ import { demoDay } from '../../../src/shared/demo-calendar.ts';
 import { keepFocus } from '../../../src/shared/focus.ts';
 import { openDialog } from '../../../src/shared/dialog.ts';
 import { download } from '../../../src/shared/download.ts';
+import { parseWatchLink } from '../../../src/shared/watch-link.ts';
 import { AddOwn } from './add-own.tsx';
 import type { CareDesk } from './care-desk.ts';
 import type { CareRecord } from './care-store.ts';
-import { config, desk } from './instance.ts';
+import { config, consent, desk } from './instance.ts';
 import { Plan, Receipts } from './plan.tsx';
 import { Snackbar } from './snackbar.tsx';
 import { StayInformed } from './stay-informed.tsx';
 import { flagged, useAutoCheck } from './use-auto-check.ts';
 import { useRun, type Run } from './use-run.ts';
+import { addWatched, watchQuestion } from './watched.ts';
 
 // site.js and site-actions.js import these from app.js, so the page has exactly one desk.
 export { config, consent, desk } from './instance.ts';
@@ -73,6 +75,30 @@ const localTime = (iso: string) =>
     minute: '2-digit',
   });
 
+/** The verdict of the last check, with one bar for each step. */
+function Status({ tone, text, record }: { tone: string; text: string; record: CareRecord }) {
+  const report = record.lastCheck;
+  return (
+    <div className={`status ${tone}`}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <path d={tone === 'good' ? 'M7.5 12.5l3 3 6-6.5' : 'M12 7.5v5.5M12 16.5h.01'} />
+      </svg>
+      <p className="headline" data-testid="summary">
+        {text}
+      </p>
+      {report && <p className="muted">Last checked {localTime(report.checkedAt)}, your time.</p>}
+      {report && (
+        <div className="meter" aria-hidden="true">
+          {record.steps.map((s) => (
+            <i key={s.id} className={report.results[s.id]?.status} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Ask before replacing anything the visitor saved. */
 async function confirmLoss(record: CareRecord, title: string, button: string): Promise<boolean> {
   if (record.receipts.length === 0 && record.followed.length === 0 && !record.personName) return true;
@@ -87,8 +113,8 @@ async function confirmLoss(record: CareRecord, title: string, button: string): P
   return answer === 'yes';
 }
 
-/** The one button that moves the demo forward. */
-function Guide({
+/** The demo in one strip: where it has got to, and the button that moves it on. */
+function DemoStrip({
   record,
   busy,
   run,
@@ -107,7 +133,8 @@ function Guide({
   );
   const waitingForWeek = record.phase === 'now' && usesDemo;
   return (
-    <div className="guide">
+    <div className="demo" role="group" aria-label="Demo">
+      <p className="demo-name">Try the demo</p>
       {(record.steps.length === 0 || usesDemo) && (
         <ol className="stages" aria-label="Demo progress">
           {STAGES.map((label, index) => (
@@ -116,16 +143,16 @@ function Guide({
               aria-current={index === stage ? 'step' : undefined}
               className={index < stage ? 'done' : ''}
             >
-              {label}
+              <span>{label}</span>
             </li>
           ))}
         </ol>
       )}
-      <div className="row">
+      <div className="demo-actions">
         {record.steps.length === 0 && (
           <button
             type="button"
-            className="button primary large"
+            className="button primary"
             disabled={busy}
             onClick={() =>
               void confirmLoss(record, 'Replace your record with the demo?', 'Start the demo').then(
@@ -144,7 +171,7 @@ function Guide({
         {waitingForWeek && (
           <button
             type="button"
-            className="button primary large"
+            className="button primary"
             disabled={busy}
             onClick={() => {
               const restoreFocus = keepFocus();
@@ -158,7 +185,7 @@ function Guide({
         {record.steps.length > 0 && (
           <button
             type="button"
-            className={waitingForWeek ? 'button large' : 'button primary large'}
+            className={waitingForWeek ? 'button' : 'button primary'}
             disabled={busy}
             onClick={() => void run(() => target.checkForCorrections())}
           >
@@ -180,7 +207,7 @@ function Guide({
           </button>
         )}
       </div>
-      <p className="muted">
+      <p className="demo-note">
         The three demo organisations are fictional and follow their own calendar: for them, today is{' '}
         {formatDate(demoDay(config.demoDate, record.phase))}
         {record.phase === 'week-later' ? ', one week on' : ''}. Signatures and checks are real.
@@ -303,6 +330,31 @@ function ForgeryTest({ busy, run, target }: { busy: boolean; run: Run; target: C
   );
 }
 
+/** A date an organisation's page offered to have watched. Asked about once, then forgotten. */
+function useWatchLink(run: Run, refuse: (message: string) => void): void {
+  const [linked] = useState(() => location.hash);
+  const asked = useRef(false);
+  useEffect(() => {
+    if (!linked.startsWith('#watch=') || asked.current) return;
+    asked.current = true;
+    history.replaceState(null, '', location.pathname);
+    const watched = parseWatchLink(linked, config.publishers);
+    const publisher = desk.publishers().find((p) => p.key === watched?.publisher);
+    if (!watched || !publisher) {
+      refuse('That link could not be used. Nothing was added.');
+      return;
+    }
+    void openDialog(watchQuestion(watched, publisher)).then(
+      (answer) =>
+        answer === 'yes' &&
+        run(
+          () => addWatched(desk, consent, watched),
+          () => 'Added to your plan.',
+        ),
+    );
+  }, [linked, run, refuse]);
+}
+
 function App() {
   const record = useSyncExternalStore(desk.subscribe, desk.getState);
   const { busy, notice, setNotice, run } = useRun();
@@ -322,6 +374,8 @@ function App() {
     [setNotice],
   );
   useAutoCheck(desk, record.watch.length > 0, announce);
+  const refuse = useCallback((text: string) => setNotice({ kind: 'error', text }), [setNotice]);
+  useWatchLink(run, refuse);
   // Shown on the tab, so a change noticed in the background is seen.
   const waiting = flagged(record).length;
   useEffect(() => {
@@ -332,12 +386,14 @@ function App() {
     <>
       {busy && <div className="progress" aria-hidden="true" />}
       <section className="hero" aria-labelledby="hero-title">
-        <h1 id="hero-title">Know when an answer you relied on changes</h1>
+        <h1 id="hero-title">
+          Know when an answer you relied on <mark>changes</mark>
+        </h1>
         <p className="lead">
           Errata saves a signed copy of what each organisation told you. If one issues a correction, you see
           which of your plans it affects.
         </p>
-        <Guide record={record} busy={busy} run={run} target={desk} />
+        <DemoStrip record={record} busy={busy} run={run} target={desk} />
       </section>
       <div className="toast" aria-live="polite">
         {notice && <Snackbar key={notice.text} notice={notice} onClose={dismiss} />}
@@ -351,14 +407,7 @@ function App() {
             This browser is not saving data. Your record lasts until you close the page.
           </p>
         )}
-        {banner && (
-          <p className={`banner ${banner.tone}`} data-testid="summary">
-            {banner.text}
-          </p>
-        )}
-        {banner && record.lastCheck && (
-          <p className="muted">Last checked {localTime(record.lastCheck.checkedAt)}, your time.</p>
-        )}
+        {banner && <Status key={banner.text} tone={banner.tone} text={banner.text} record={record} />}
         {record.lastCheck?.problems.map((p) => (
           <p key={p.publisherName} className="banner warn">
             {p.message}
@@ -385,19 +434,15 @@ function App() {
           </p>
         ))}
       </div>
-      <div className="columns">
-        <div>
-          <Plan desk={desk} record={record} busy={busy} run={run} setNotice={setNotice} />
-          <StayInformed desk={desk} record={record} setNotice={setNotice} />
-        </div>
-        <Receipts record={record} />
-      </div>
-      <div className="columns">
-        <AddOwn key={era} desk={desk} record={record} busy={busy} run={run} />
+      <Plan desk={desk} record={record} busy={busy} run={run} setNotice={setNotice} />
+      <StayInformed desk={desk} record={record} setNotice={setNotice} />
+      <Receipts record={record} />
+      <div className="pair">
         <div className="stack">
-          <PrivacyCard record={record} target={desk} busy={busy} run={run} />
+          <AddOwn key={era} desk={desk} record={record} busy={busy} run={run} />
           <ForgeryTest busy={busy} run={run} target={desk} />
         </div>
+        <PrivacyCard record={record} target={desk} busy={busy} run={run} />
       </div>
     </>
   );

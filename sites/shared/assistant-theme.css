@@ -1,16 +1,347 @@
-/* Loaded after the official assistant.css to match this site's colours. */
+/*
+ * Loaded after the official assistant.css. The runtime writes many light colours into its
+ * own rules; every one is replaced here with a token, so both themes hold.
+ */
 #agent-app {
+  --ns-font: inherit;
   --ns-bg: var(--card);
   --ns-fg: var(--ink);
   --ns-primary: var(--brand);
   --ns-accent: var(--brand);
   --ns-border: var(--line);
   --ns-panelbg: var(--card);
-  --ns-msgbg: var(--bg);
+  --ns-msgbg: var(--surface);
   --ns-muted: var(--muted);
 }
+
+/*
+ * The runtime writes white on the primary colour. A theme's primary may be light (cream in
+ * the desk's dark theme, amber for the ride service), so the text takes the theme's own.
+ */
+#agent-app {
+  --ns-user-bg: var(--brand);
+  --ns-user-fg: var(--brand-ink);
+}
+#agent-app
+  :is(
+    .ns-consent-actions button:not(.ghost),
+    .ns-linker-form button:not(.ghost),
+    .ns-w-btn:not(.ghost),
+    .ns-inputbar button:not(#ns-newchat),
+    .ns-settings-body button:not(.ghost),
+    .ns-node.active
+  ) {
+  color: var(--brand-ink);
+}
+
+/*
+ * The panel. On a phone it is a full-screen sheet, on a tablet a drawer, and on a wide
+ * screen a column that the page makes room for, so it never covers what is being read.
+ */
 .assistant {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  /* The template styles this class as a section inside the page. */
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  visibility: hidden;
+  transform: translateY(100%);
+  transition:
+    transform var(--med) var(--ease),
+    visibility 0s linear var(--med);
+}
+html[data-assistant='open'] .assistant {
+  visibility: visible;
+  transform: none;
+  transition: transform var(--med) var(--ease);
+}
+.launcher {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 14;
+  min-height: 48px;
+  box-shadow: var(--shadow-2);
+}
+html[data-assistant='open'] .launcher {
+  display: none;
+}
+footer.site {
+  padding-bottom: 92px;
+}
+@media (min-width: 720px) {
+  .assistant {
+    top: calc(var(--header) + 1px);
+    left: auto;
+    width: 400px;
+    border-left: 1px solid var(--line);
+    box-shadow: var(--shadow-2);
+    transform: translateX(100%);
+  }
+}
+@media (min-width: 1200px) {
+  .assistant {
+    box-shadow: none;
+  }
+  html:not([data-assistant='closed']) .assistant {
+    visibility: visible;
+    transform: none;
+  }
+  html:not([data-assistant='closed']) body {
+    padding-right: 400px;
+  }
+  html:not([data-assistant='closed']) header.site {
+    margin-right: -400px;
+  }
+  /*
+   * The bar spans the window, but keeps to the two columns below it: the name and links
+   * line up with the content, and the theme switch with the panel's close button.
+   */
+  html:not([data-assistant='closed']) header.site .wrap {
+    /* Half of what is left beside the page's column and the panel. */
+    --side: max(0px, (100% - var(--column, 1400px) - 400px) / 2);
+    position: relative;
+    max-width: none;
+    padding-left: calc(var(--side) + 28px);
+    padding-right: calc(var(--side) + 428px);
+  }
+  html:not([data-assistant='closed']) header.site #theme-toggle {
+    position: absolute;
+    right: 12px;
+  }
+  html:not([data-assistant='closed']) .launcher {
+    display: none;
+  }
+  html:not([data-assistant='closed']) footer.site {
+    padding-bottom: 32px;
+  }
+}
+.assistant-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px 6px 16px;
+}
+.assistant-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 0 16px 10px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface);
+}
+.assistant-tabs button {
+  padding: 7px 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.assistant-tabs button[aria-pressed='true'] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
+}
+.assistant-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 16px 12px;
+}
+#assistant-connect {
+  flex: none;
+  margin-bottom: 10px;
+}
+#assistant-connect[hidden] {
+  display: none;
+}
+.assistant[data-view='settings'] :is(.suggestions, #assistant-status, #assistant-connect) {
+  display: none;
+}
+.assistant[data-view='settings']
+  #agent-app
+  :is([data-ns-slot='header'], [data-ns-slot='chat'], [data-ns-slot='agents']),
+.assistant[data-view='chat'] #agent-app [data-ns-slot='settings'] {
+  display: none;
+}
+/* The tab already names this view. */
+.assistant #agent-app [data-ns-slot='settings'] summary {
+  display: none;
+}
+
+.assistant h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.assistant-body > p {
+  margin: 0 0 10px;
+}
+.assistant-note {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.assistant-body > .assistant-note:last-child {
+  margin: 10px 0 0;
+}
+#assistant-status {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.assistant-body > #assistant-status:empty {
+  margin: 0;
+}
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.suggestions button {
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition:
+    border-color var(--fast) var(--ease),
+    background-color var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+.suggestions button:hover {
+  border-color: var(--brand-text);
+  background: var(--tonal);
+  color: var(--tonal-ink);
+  transform: translateY(-1px);
+}
+.suggestions button:active {
+  transform: scale(0.95);
+}
+
+#agent-app {
+  display: grid;
+  flex: 1 0 auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(200px, 1fr) auto auto;
+}
+.assistant[data-view='settings'] #agent-app {
+  display: block;
+}
+#agent-app .ns-header {
+  gap: 8px;
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--line);
+}
+/* The panel already has a heading. */
+#agent-app .ns-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#agent-app .ns-llmbadge {
+  margin-left: 0;
+  margin-right: auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.72rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#agent-app .ns-llmbadge.real {
+  color: var(--good);
+  background: var(--good-bg);
+  border-color: transparent;
+}
+#agent-app .ns-llmbadge.pending {
+  color: var(--tonal-ink);
+  background: var(--tonal);
+  border-color: transparent;
+}
+#agent-app .ns-llmbadge.mock {
+  color: var(--warn);
+  background: var(--warn-bg);
+  border-color: transparent;
+}
+#agent-app .ns-llmbadge.error {
+  color: var(--bad);
+  background: var(--bad-bg);
+  border-color: transparent;
+}
+
+/* The chat's row takes the height that is left; a long conversation scrolls inside it. */
+#agent-app .assistant-panels {
+  display: contents;
+}
+#agent-app.ns-composed-app [data-ns-slot='chat'] {
+  height: auto;
+  margin-top: 10px;
+  contain: size;
+}
+#agent-app [data-ns-slot='agents'] {
   margin-top: 8px;
+}
+#agent-app.ns-composed-app [data-ns-slot='chat'] > .ns-chat {
+  min-height: 0;
+  border-radius: 14px;
+}
+#agent-app .ns-msg {
+  border-radius: 14px;
+  font-size: 0.92rem;
+  animation: rise var(--med) var(--ease);
+}
+#agent-app .ns-msg.user {
+  border-bottom-right-radius: 4px;
+}
+#agent-app .ns-msg.bot {
+  border-bottom-left-radius: 4px;
+}
+/* The wait is the model's. Show that it is being worked on. */
+#agent-app .ns-turn-status-text {
+  animation: breathe 1.4s ease-in-out infinite;
+}
+#agent-app .ns-inputbar {
+  flex-wrap: nowrap;
+}
+/* While a turn runs, "New chat" is unavailable, so the typing box takes its room. */
+#agent-app .ns-inputbar[data-turn-active='true'] #ns-newchat {
+  display: none;
+}
+#agent-app .ns-input {
+  min-width: 0;
+  border-radius: 999px;
+  padding-left: 14px;
+}
+#agent-app .ns-inputbar button {
+  flex: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    filter var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+#agent-app .ns-inputbar button:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+#agent-app .ns-inputbar button:active:not(:disabled) {
+  transform: scale(0.95);
 }
 #agent-app label {
   flex: initial;
@@ -19,44 +350,118 @@
 #agent-app select {
   min-height: 0;
 }
-#agent-app.ns-composed-app [data-ns-slot='chat'] {
-  height: 520px; /* the runtime gives its chat a 480px minimum */
+
+/* The agents, as a line of names. */
+#agent-app .ns-agents {
+  height: auto;
+  gap: 6px;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
 }
+#agent-app .ns-agents h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#agent-app #ns-anodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#agent-app .ns-anode {
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 10px;
+  border-color: var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 0.75rem;
+}
+#agent-app .ns-anode .ns-aicon,
+#agent-app .ns-anode .ns-arole,
+#agent-app .ns-anode .ns-aaddr {
+  display: none;
+}
+#agent-app .ns-anode .ns-aname {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+#agent-app .ns-anode .ns-adot {
+  order: -1;
+  width: 7px;
+  height: 7px;
+}
+#agent-app .ns-anode.active {
+  border-color: var(--brand-text);
+  background: var(--tonal);
+  color: var(--tonal-ink);
+}
+/* The developer view takes the agents' place and needs room of its own. */
+#agent-app[data-dev='true'] [data-ns-slot='agents'] {
+  height: 440px;
+  overflow: auto;
+}
+
+/* Cards the runtime draws inside the chat. */
+#agent-app .ns-widget,
+#agent-app .ns-linker,
+#agent-app .ns-pill,
+#agent-app .ns-tbox,
+#agent-app .ns-w-choice,
+#agent-app .ns-w-choice:hover:not(:disabled),
+#agent-app .ns-w-choice:disabled:hover,
+body .ns-modal-card {
+  background: var(--card);
+  color: var(--ink);
+}
+#agent-app .ns-row,
+#agent-app .ns-row pre,
+body .ns-modal-card pre,
+body .ns-mact {
+  background: var(--bg);
+  color: var(--ink);
+}
+#agent-app .ns-node.origin {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+#agent-app a,
+#agent-app .ns-key-providers a {
+  color: var(--brand-text);
+  border-color: var(--line);
+}
+
+/* A question waiting for the visitor's yes or no. */
 #agent-app .ns-consent,
 #agent-app .errata-blocked {
-  color: #3d2c00;
-  background: #fffbeb;
+  color: var(--ink);
+  background: var(--warn-bg);
+  border: 1px solid color-mix(in srgb, var(--warn) 55%, transparent);
 }
 #agent-app .ns-consent .ns-consent-sub,
 #agent-app .ns-consent .ns-consent-req {
-  color: #5c4400;
+  color: var(--ink);
+}
+#agent-app .ns-consent .ns-consent-done {
+  color: var(--good);
+}
+#agent-app .ns-consent .ns-consent-actions button {
+  border-radius: 999px;
+}
+#agent-app .ns-consent .ns-consent-actions button.ghost {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+#agent-app .ns-hint.warn {
+  color: var(--warn);
 }
 
-/* The runtime hardcodes several light backgrounds and dim links. */
-@media (prefers-color-scheme: dark) {
-  #agent-app .ns-anode,
-  #agent-app .ns-w-choice,
-  #agent-app .ns-w-choice:hover:not(:disabled),
-  #agent-app .ns-tbox,
-  body .ns-modal-card {
-    background: var(--card);
-    color: var(--ink);
-  }
-  #agent-app .ns-row,
-  #agent-app .ns-row pre,
-  body .ns-modal-card pre,
-  body .ns-mact {
-    background: var(--bg);
-    color: var(--ink);
-  }
-  #agent-app a,
-  #agent-app .ns-key-providers a {
-    color: var(--brand-text);
-    border-color: var(--brand-text);
-  }
-}
-@media (prefers-color-scheme: dark) {
-  #agent-app .ns-hint.warn {
-    color: var(--warn);
+@keyframes breathe {
+  50% {
+    opacity: 0.55;
   }
 }

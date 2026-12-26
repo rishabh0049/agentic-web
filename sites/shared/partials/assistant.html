@@ -1,0 +1,40 @@
+<aside id="assistant" class="assistant" aria-labelledby="assistant-heading" data-view="chat">
+  <div class="assistant-bar">
+    <h2 id="assistant-heading">{{ASSISTANT_TITLE}}</h2>
+    <button type="button" id="assistant-close" class="icon-button" aria-label="Close the assistant">
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      >
+        <path d="M6 6l12 12M18 6 6 18" />
+      </svg>
+    </button>
+  </div>
+  <div class="assistant-tabs" role="group" aria-label="Assistant view">
+    <button type="button" data-view="chat" aria-pressed="true">Chat</button>
+    <button type="button" data-view="settings" aria-pressed="false">AI settings</button>
+  </div>
+  <div class="assistant-body">
+    <div id="suggestions" class="suggestions" hidden><!--CHIPS--></div>
+    <p id="assistant-status" role="status">
+      Connecting the assistant… If this message stays, it could not load. The rest of the page still works.
+    </p>
+    <button type="button" id="assistant-connect" class="button primary" hidden>Connect an AI provider</button>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+    <p class="assistant-note">{{ASSISTANT_NOTE}}</p>
+  </div>
+</aside>
+<button type="button" id="assistant-open" class="launcher button primary" aria-controls="assistant">
+  {{LAUNCHER}}
+</button>

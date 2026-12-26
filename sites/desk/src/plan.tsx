@@ -187,7 +187,20 @@ export function Plan({
     <section aria-labelledby="plan-title">
       <h2 id="plan-title">Your plan</h2>
       {record.steps.length === 0 ? (
-        <p className="empty">No steps yet. Start the demo, or add your own below.</p>
+        <div className="empty">
+          <p>No steps yet. Start the demo, or add your own below.</p>
+          <p className="eyebrow">What a correction looks like</p>
+          <div className="change">
+            <div>
+              <span className="label">You were told</span>
+              <p>Apply by 26 March.</p>
+            </div>
+            <div className="now">
+              <span className="label">It now says</span>
+              <p>Apply by 5 March.</p>
+            </div>
+          </div>
+        </div>
       ) : (
         <ul className="stack">
           {record.steps.map((step) => {
@@ -228,38 +241,35 @@ function isSuperseded(record: CareRecord, receipt: Receipt): boolean {
 }
 
 export function Receipts({ record }: { record: CareRecord }) {
+  if (record.receipts.length === 0) return null;
   return (
     <section aria-labelledby="receipts-title">
       <h2 id="receipts-title">What you were told</h2>
-      {record.receipts.length === 0 ? (
-        <p className="empty">Signed copies of the answers you rely on appear here.</p>
-      ) : (
-        <ul className="stack">
-          {record.receipts.map((r) => (
-            <li
-              key={r.id}
-              className={isSuperseded(record, r) ? 'card receipt superseded' : 'card receipt'}
-              data-testid="receipt"
-            >
-              <p className="eyebrow">{r.publisherName}</p>
-              <p className="statement">{r.statement}</p>
-              <p className="muted">
-                Version {r.version}, saved {formatDate(r.savedAt)}
-                {isSuperseded(record, r) ? ', since corrected' : ''}
-              </p>
-              <details>
-                <summary>Proof: signature verified</summary>
-                <dl className="facts mono">
-                  <dt>Signing key</dt>
-                  <dd>{r.keyFingerprint}</dd>
-                  <dt>Entry</dt>
-                  <dd>{r.entryHash}</dd>
-                </dl>
-              </details>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul className="stack tiles">
+        {record.receipts.map((r) => (
+          <li
+            key={r.id}
+            className={isSuperseded(record, r) ? 'card receipt superseded' : 'card receipt'}
+            data-testid="receipt"
+          >
+            <p className="eyebrow">{r.publisherName}</p>
+            <p className="statement">{r.statement}</p>
+            <p className="muted">
+              Version {r.version}, saved {formatDate(r.savedAt)}
+              {isSuperseded(record, r) ? ', since corrected' : ''}
+            </p>
+            <details>
+              <summary>Proof: signature verified</summary>
+              <dl className="facts mono">
+                <dt>Signing key</dt>
+                <dd>{r.keyFingerprint}</dd>
+                <dt>Entry</dt>
+                <dd>{r.entryHash}</dd>
+              </dl>
+            </details>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

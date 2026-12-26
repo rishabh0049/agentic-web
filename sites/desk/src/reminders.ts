@@ -3,7 +3,9 @@
  * the one planned, so besides a reminder before each date there is a weekly one to check.
  */
 import { buildCalendar, type CalendarEvent } from '../../../src/kit/calendar.ts';
-import { shiftDays } from '../../../src/kit/dates.ts';
+import { localDate, shiftDays } from '../../../src/kit/dates.ts';
+import { download } from '../../../src/shared/download.ts';
+import type { CareDesk } from './care-desk.ts';
 import type { CareRecord, Step } from './care-store.ts';
 
 const DAYS_BEFORE = 3;
@@ -80,4 +82,16 @@ export function planCalendar(
     });
   }
   return events.length > 0 ? buildCalendar('My Errata reminders', events) : null;
+}
+
+/** Download the reminders for the plan as it stands. False when no date is still ahead. */
+export function saveReminders(desk: CareDesk, deskUrl: string, now = new Date()): boolean {
+  const calendar = planCalendar(desk.getState(), {
+    today: localDate(now),
+    todayFor: (key) => desk.calendarFor(key).today,
+    stamp: now.toISOString(),
+    deskUrl,
+  });
+  if (calendar) download('errata-reminders.ics', calendar, 'text/calendar');
+  return calendar !== null;
 }

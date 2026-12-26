@@ -19,6 +19,9 @@ export function useRun() {
   const run = useCallback(
     async <T>(work: () => DeskResult<T> | Promise<DeskResult<T>>, success?: (data: T) => string) => {
       const restoreFocus = keepFocus();
+      // The pressed button shows that it is working, if the work takes long enough to see.
+      const pressed = document.activeElement instanceof HTMLButtonElement ? document.activeElement : null;
+      pressed?.setAttribute('aria-busy', 'true');
       setBusy(true);
       setNotice(null);
       try {
@@ -31,6 +34,7 @@ export function useRun() {
         setNotice({ kind: 'error', text: 'Something went wrong. Nothing else was changed.' });
         return false;
       } finally {
+        pressed?.removeAttribute('aria-busy');
         setBusy(false);
         restoreFocus();
       }

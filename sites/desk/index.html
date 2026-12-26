@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f8fafd" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#111314" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f7f3ea" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#151210" media="(prefers-color-scheme: dark)" />
     <title>Errata Care Desk: know when an answer changes</title>
     <meta
       name="description"
@@ -13,6 +13,7 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="agent-manifest" href="agent-manifest.json" />
     <link rel="stylesheet" href="styles.css" />
+    <script src="theme.js"></script>
     <script type="module" src="app.js"></script>
     <script type="module" src="site.js"></script>
   </head>
@@ -20,84 +21,66 @@
     <a class="skip" href="#main">Skip to content</a>
     <header class="site">
       <div class="wrap">
-        <a class="logo" href="./"><img src="favicon.svg" alt="" /><span>Errata Care Desk</span></a>
+        <a class="logo" href="./"
+          ><img src="favicon.svg" alt="" /><span>Errata <em>Care Desk</em></span></a
+        >
         <nav aria-label="On this page">
           <a href="#app">Your plan</a>
-          <a href="#assistant">Assistant</a>
           <a href="#how">How it works</a>
           <a href="#publishers">For publishers</a>
         </nav>
+        <!--THEME_TOGGLE-->
       </div>
     </header>
-    <main id="main" class="wrap">
+    <main id="main" class="wrap shell">
       <div id="app">
         <noscript><p>Errata runs in your browser. Please turn on JavaScript.</p></noscript>
       </div>
 
-      <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">Ask the assistant</h2>
-        <p>
-          It can read your plan, check for corrections, and ask each organisation's own assistant after you
-          agree. Try:
-          <em>"What does my plan rest on?"</em> or <em>"Ask Dial-a-Ride how far ahead to book."</em>
-        </p>
-        <p class="assistant-note">
-          Your messages and the plan data it reads go to the AI provider you choose below. You confirm every
-          change to your record.
-        </p>
-        <p id="assistant-status" role="status">
-          Connecting the assistant… If this message stays, it could not load. The rest of the page still
-          works.
-        </p>
-        <div id="agent-app">
-          <div data-ns-slot="header"></div>
-          <div class="assistant-panels">
-            <div data-ns-slot="chat"></div>
-            <div data-ns-slot="agents"></div>
-          </div>
-          <div data-ns-slot="settings"></div>
-        </div>
-      </section>
+      <div class="below">
+        <section id="how" class="card" aria-labelledby="how-heading">
+          <h2 id="how-heading">How it works</h2>
+          <ol class="how">
+            <li>Each organisation publishes one signed file of notices, <code>errata.json</code>.</li>
+            <li>When you rely on a notice, your browser checks the signature and keeps a copy.</li>
+            <li>
+              A correction is added to the file; old entries are never edited. Errata refuses a file that
+              rewrites them.
+            </li>
+            <li>Plain rules, not an AI model, compare each correction with your dates and lists.</li>
+          </ol>
+          <p class="muted">
+            Errata cannot message you while this page is closed. Add your dates to your calendar, subscribe to
+            an organisation's calendar, or let Errata check each time you open it. None of these can reveal a
+            change a publisher never records.
+          </p>
+        </section>
 
-      <section id="how" class="card" aria-labelledby="how-heading">
-        <h2 id="how-heading">How it works</h2>
-        <ol>
-          <li>Each organisation publishes one signed file of notices, <code>errata.json</code>.</li>
-          <li>When you rely on a notice, your browser checks the signature and keeps a copy.</li>
-          <li>
-            A correction is added to the file; old entries are never edited. Errata refuses a file that
-            rewrites them.
-          </li>
-          <li>Plain rules, not an AI model, compare each correction with your dates and lists.</li>
-        </ol>
-        <p class="muted">
-          Errata cannot message you while this page is closed. Add your dates to your calendar, subscribe to
-          an organisation's calendar, or let Errata check each time you open it. None of these can reveal a
-          change a publisher never records.
-        </p>
-      </section>
-
-      <section id="publishers" class="card" aria-labelledby="publishers-heading">
-        <h2 id="publishers-heading">Publish your own notices</h2>
-        <p>Any static site can offer correctable notices. No server is needed.</p>
-        <p><a class="button primary" href="publish.html">Publish from your browser</a></p>
-        <p>Or use the command line:</p>
-        <pre tabindex="0">
+        <section id="publishers" class="card" aria-labelledby="publishers-heading">
+          <h2 id="publishers-heading">Publish your own notices</h2>
+          <p>Any static site can offer correctable notices. No server is needed.</p>
+          <p><a class="button primary" href="publish.html">Publish from your browser</a></p>
+          <details>
+            <summary>Or use the command line</summary>
+            <pre tabindex="0">
 npm run errata -- keygen --key my.key.json
 npm run errata -- init --feed errata.json --key my.key.json --id my-org --name "My Org"
 npm run errata -- publish --feed errata.json --key my.key.json --notice closing-date \
   --title "Closing date" --statement "Applications close on 26 March 2027." \
   --kind deadline --date 2027-03-26</pre>
-        <p>
-          Host <code>errata.json</code> with <code>Access-Control-Allow-Origin: *</code>. Readers can verify
-          it with the dependency-free <a href="errata-kit.js">errata-kit.js</a>.
-        </p>
-        <p class="muted">
-          Demo publishers:
-          <!--PUBLISHER_LINKS-->
-        </p>
-      </section>
+          </details>
+          <p>
+            Host <code>errata.json</code> with <code>Access-Control-Allow-Origin: *</code>. Readers can verify
+            it with the dependency-free <a href="errata-kit.js">errata-kit.js</a>.
+          </p>
+          <p class="muted">
+            Demo publishers:
+            <!--PUBLISHER_LINKS-->
+          </p>
+        </section>
+      </div>
     </main>
+    <!--ASSISTANT-->
     <footer class="site">
       <div class="wrap">
         <p>
