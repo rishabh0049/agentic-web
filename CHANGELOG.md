@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 - 2026-12-26
+
+First release: the errata feed format, verification and command line; the Care Desk; three
+demo organisations; agent networks for all four.
 
 - The three demo organisations are now websites of their own: a grant application, an
   appointment request and a ride booking, which their assistants can fill in and send after
@@ -15,8 +18,7 @@
 - Publish and sign notices in the browser.
 - Restore a downloaded record, undo a removed step, accept a harmless change.
 - Refuse plan dates that already miss a deadline or notice period.
-
-## 1.0.0
-
-First release: the errata feed format, verification and CLI; the Care Desk; three demo
-publisher sites; agent networks for all four.
+- `npm run smoke` checks a deployment's headers and main journeys.
+- Requests to another site are refused if they hold characters that cannot be seen.
+- Mail and call links in the chat show the address they lead to.
+- Starting the demo again no longer accepts a changed publisher key.

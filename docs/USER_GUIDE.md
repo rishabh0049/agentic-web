@@ -1,7 +1,8 @@
 # User guide
 
 Errata Care Desk keeps a signed copy of what organisations told you and shows which of your
-plans a later correction breaks. The three organisations in the demo are fictional.
+plans a later correction breaks. Try it at https://errata-desk.pages.dev. The three
+organisations in the demo are fictional.
 
 - [The one-minute walkthrough](#the-one-minute-walkthrough)
 - [The organisations' websites](#the-organisations-websites)
@@ -57,6 +58,10 @@ the field it governs, and a day that breaks it is refused with the reason.
 send it. Before either, you see every value and can say no. It needs your AI provider key.
 
 ![The assistant asking before it books a ride](images/ask-send.png)
+
+What was sent stays on the page until you reload, with a link to watch its date.
+
+![A ride booked through the assistant and listed under what was sent](images/booked.png)
 
 **When a rule changes.** Tick **Demo: show this page one week later**. The old wording is
 struck through beside the field, and what you already sent is marked if it no longer works.
@@ -126,8 +131,8 @@ Before it contacts an organisation's own assistant you see who and exactly what:
 ![The answer, after allowing](images/partner-answer.png)
 
 Before it changes your record, a dialog shows the change. A request that contains the name
-you saved, an email address or a phone number, or that is too long to read on the card, is
-not sent.
+you saved, an email address, a phone number or characters that cannot be seen, or that is too
+long to read on the card, is not sent.
 
 ## Your data
 

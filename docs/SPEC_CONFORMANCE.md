@@ -2,10 +2,12 @@
 
 The [MVP specification](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md)
 (Profile 0.3), section by section. "Runtime" means the official browser runtime in
-`vendor/`, used unchanged. The hackathon rules bind the text as of 11 November 2026
-(Profile 0.2); 0.3 changes only links and typos.
+`vendor/`, used unchanged. The site also meets Profile 0.2 of 6 November 2026; 0.3 changes only
+links and typos.
 
-`npm run conformance` runs the official checker on all four sites.
+`npm run conformance` runs the official checker on all four sites. On 26 December 2026 it
+also passed on the four public HTTPS addresses, with 27 checks and no warnings on each. It was
+run without a model key, so the request to a real model was skipped.
 
 ## Representation (section 2)
 

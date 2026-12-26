@@ -14,8 +14,8 @@ test or run the demo.
 ## Install
 
 ```sh
-git clone <repository-url> errata
-cd errata
+git clone https://github.com/rishabh0049/agentic-web.git
+cd agentic-web
 npm ci
 npx playwright install chromium firefox   # once, for the browser tests
 ```
@@ -57,6 +57,7 @@ every local server receives. Use a key with a spending limit and delete the save
 | `npm test`                 | Unit tests                                                  |
 | `npm run test:e2e`         | Browser tests in Chromium and Firefox                       |
 | `npm run screenshots`      | Regenerate the images in `docs/images`                      |
+| `npm run smoke`            | Browser checks against the deployed sites                   |
 | `npm run bench`            | Measure verification time and page weight                   |
 | `npm run build:production` | Deployable sites into `dist/production`                     |
 | `npm run seed`             | Create demo feeds if missing                                |
@@ -75,6 +76,9 @@ every local server receives. Use a key with a spending limit and delete the save
 `npm run seed -- --force` rewrites the demo history, reusing the keys in `.keys/` (new ones
 if none are there). Browsers that read the old feeds will refuse the new ones, which is
 correct behaviour: do it only before first publication.
+
+The screenshots come from your local build. `SITES=production npm run screenshots` takes them
+from the deployed sites instead, so that they show public addresses.
 
 ## Debugging
 

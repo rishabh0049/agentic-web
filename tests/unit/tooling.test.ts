@@ -103,21 +103,21 @@ describe('the publisher command line', () => {
 describe('committed demo feeds', () => {
   const load = async (key: string, name: string) =>
     JSON.parse(await readFile(path.resolve('sites/publisher/feeds', key, name), 'utf8')) as unknown;
-  /** The hackathon's winners are announced around 19 January 2027. */
-  const judging = new Date('2027-01-31T00:00:00Z');
+  /** The demo's feeds must still be in date well after they were signed. */
+  const weeksOn = new Date('2027-01-31T00:00:00Z');
 
   it.each(PUBLISHERS.map((p) => p.key))(
-    '%s: verify, stay fresh through judging and only ever grow',
+    '%s: verify, are still in date weeks later, and only ever grow',
     async (key) => {
-      const today = await verifyFeed(await load(key, 'errata.json'), { now: judging });
+      const today = await verifyFeed(await load(key, 'errata.json'), { now: weeksOn });
       expect(today.success && today.data.stale).toBe(false);
       if (!today.success) return;
       const later = await verifyFeed(await load(key, 'errata.week-later.json'), {
-        now: judging,
+        now: weeksOn,
         pin: today.data.pin,
       });
       expect(later.success && later.data.stale).toBe(false);
-      const forged = await verifyFeed(await load(key, 'errata.forged.json'), { now: judging });
+      const forged = await verifyFeed(await load(key, 'errata.forged.json'), { now: weeksOn });
       expect(forged).toMatchObject({ success: false, code: 'bad-signature' });
     },
   );

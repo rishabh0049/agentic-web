@@ -7,6 +7,7 @@
 | Unit        | `npm run test:coverage` | Kit, desk service, actions, consent, guard, CLI, headers |
 | Browser     | `npm run test:e2e`      | Four real origins, production headers, two engines       |
 | Conformance | `npm run conformance`   | The official checker, pinned to one commit               |
+| Live sites  | `npm run smoke`         | The deployed addresses: headers and the main journeys    |
 
 `security.test.ts` covers what must never leave the browser or be trusted.
 `organisations.test.ts` and `organisations.spec.ts` cover the three websites: form rules,
@@ -40,5 +41,6 @@ The runtime, networks, actions, consent card and partner bridge are all real.
 
 - Behaviour of a real model, such as whether it picks the right tool.
 - Importing the calendar files into real calendar apps.
-- A deployed host. Run the official checker against the public addresses after deploying.
+- A deployed host is covered only when you run `npm run smoke` and the official checker
+  against it; CI does not.
 - Safari.

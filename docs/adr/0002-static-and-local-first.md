@@ -5,7 +5,7 @@
 ## Context
 
 The MVP Profile runs agents in the visitor's browser. A carer's plan is sensitive. The
-project must cost nothing to run and stay up through judging without attention.
+project must cost nothing to run and stay up without attention.
 
 ## Decision
 

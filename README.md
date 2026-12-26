@@ -5,57 +5,68 @@
 [![License](https://img.shields.io/badge/license-Apache_2.0-blue.svg)](LICENSE)
 ![Node](https://img.shields.io/badge/node-%E2%89%A522.18-brightgreen.svg)
 
+**[Open the live demo](https://errata-desk.pages.dev)** (no account or API key needed) ·
+[User guide](docs/USER_GUIDE.md) · [Design](docs/HLD.md) · [Protocol](docs/PROTOCOL.md)
+
 An agent tells you a grant closes on 26 March. You plan around it. A week later the date
 moves to 5 March. Nothing tells you.
 
 Errata keeps a signed copy of what each organisation told you. When one of them issues a
 correction, it shows which of your decisions no longer holds, and leaves the others alone.
 
-Built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/):
-four static agent sites, no backend, no accounts, no paid services.
-
 ![The Care Desk showing that one of three steps must be redone](docs/images/desk.png)
 
-The three organisations are websites of their own, with an assistant that fills in and sends
-their forms once you confirm. A correction shows up beside the field it affects:
+## Demo video
 
-![A grant application marked as needing a new day](docs/images/corrected.png)
+_A walkthrough of under two minutes will be linked here._
 
-**[User guide](docs/USER_GUIDE.md)** · **[Development](docs/DEVELOPMENT.md)** ·
-**[Design](docs/HLD.md)** · **[Protocol](docs/PROTOCOL.md)**
+<!-- When it is uploaded, replace the line above with:
+[![Watch the demo](https://img.youtube.com/vi/VIDEO_ID/maxresdefault.jpg)](https://youtu.be/VIDEO_ID)
+-->
 
-## How it behaves
+## Live sites
 
-- Each saved answer is tied to the step it supports, so a correction points at a decision.
-- Receipts come only from a publisher's signed, chained feed, never from model text.
-- Fixed rules decide what broke. No model or API key is needed.
-- A step is never reported as fine when the feed is offline, stale, forged or rewritten.
-- Nothing is sent to another organisation without your consent.
+Four static sites on four origins, each with its own agent network. The Care Desk is the
+product. The three organisations are fictional and exist to issue corrections.
 
-## Hearing about a change
+| Site                      | Address                                  | Agent network                  |
+| ------------------------- | ---------------------------------------- | ------------------------------ |
+| Errata Care Desk          | https://errata-desk.pages.dev            | [`errata_care_desk`][n-desk]   |
+| Wrenfield Aging Services  | https://errata-wrenfield-aging.pages.dev | [`wrenfield_benefits`][n-ben]  |
+| Cedar Grove Family Clinic | https://errata-cedar-grove.pages.dev     | [`cedar_grove_clinic`][n-cli]  |
+| Wrenfield Dial-a-Ride     | https://errata-dial-a-ride.pages.dev     | [`wrenfield_dial_a_ride`][n-r] |
 
-- **Calendar feeds.** Each publisher serves `errata.ics` beside its feed. Subscribe once and
-  your calendar app picks up corrections, even if you never open the desk again.
-- **Your own dates.** Download reminders before each planned date, plus a weekly check.
-- **On opening.** If you allow it, the desk checks those organisations by itself.
+[n-desk]: https://errata-desk.pages.dev/errata_care_desk.network.json
+[n-ben]: https://errata-wrenfield-aging.pages.dev/wrenfield_benefits.network.json
+[n-cli]: https://errata-cedar-grove.pages.dev/cedar_grove_clinic.network.json
+[n-r]: https://errata-dial-a-ride.pages.dev/wrenfield_dial_a_ride.network.json
 
 ## Try it in one minute
 
-No API key needed.
-
-1. **Start the 1-minute demo.** Three organisations are asked once, with your consent.
-   Their signed notices are verified and three steps are planned.
-2. **Jump one week ahead**, then **Check for corrections.**
-   - The application step must be redone: the deadline moved before your date.
-   - The ride step still works: notice went from 2 to 3 days and you booked with 4.
+1. On the [Care Desk](https://errata-desk.pages.dev), press **Start the 1-minute demo** and
+   allow the contact. Three signed notices are verified and three steps are planned.
+2. Press **Jump one week ahead**, then **Check for corrections**.
+   - The application must be redone: the deadline moved before your date.
+   - The ride still works: the notice period went from 2 to 3 days and you booked with 4.
    - The clinic step is unchanged.
-3. **Read the forged file.** A feed with one edited sentence is refused.
-4. **Visit an organisation.** Send its form, tick **one week later**, and see what you sent
-   marked. **Watch this date** carries it to the desk.
+3. Press **Read the forged file**. A feed with one edited sentence is refused.
+4. Open [the grants office](https://errata-wrenfield-aging.pages.dev), send the form, then
+   tick **one week later**. What you sent is marked, and **Watch this date** carries it to
+   the desk.
 
-Add an AI provider key to work from chat. The assistant can ask you for a date with a form,
-fix the broken step, add calendar reminders and ask each organisation's own agent network
-across origins. Every change waits for your confirmation.
+With your own AI provider key (**AI settings**) the assistant fixes the broken step, asks for
+a date with a form in the chat, adds calendar reminders, and asks an organisation's own agent
+after you allow it. Every change waits for your confirmation.
+
+## Screenshots
+
+| A correction beside the field it affects                                      | The assistant asks before it sends                                 |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| ![A grant application marked as needing a new day](docs/images/corrected.png) | ![A dialog listing a ride booking](docs/images/ask-send.png)       |
+| **Nothing is contacted without consent**                                      | **Another site's agent, after you allow it**                       |
+| ![A dialog naming three organisations](docs/images/consent.png)               | ![A consent card naming the site](docs/images/partner-consent.png) |
+
+More in the [user guide](docs/USER_GUIDE.md).
 
 ## How it works
 
@@ -76,38 +87,43 @@ flowchart LR
   A -- actions --> R
 ```
 
-Three rules hold the design together:
+- **Signed data, not model text.** A saved answer can only come from a publisher's signed,
+  hash-chained file. A model's reply is never stored as fact.
+- **Rules, not a model, decide what broke.** The check needs no model or API key.
+- **Unverifiable is never "fine".** An offline, stale, forged or rewritten feed is reported
+  as such.
+- **Nothing leaves without consent**, and no agent changes anything without a confirmation.
 
-- **Signed data, not model text.** A receipt can only come from a publisher's signed file.
-  A model's reply is never saved as fact ([ADR 1](docs/adr/0001-signed-data-not-model-text.md)).
-- **Rules, not a model, decide what broke** ([ADR 4](docs/adr/0004-deterministic-impact.md)).
-- **Unverifiable is never "fine".** An offline, forged or rewritten feed is reported as such.
+The open agentic web side: each site publishes its network, manifest and links with CORS
+open, runs them in the visitor's browser with the official runtime and the visitor's own key,
+and the desk loads a publisher's network only after consent. See
+[spec conformance](docs/SPEC_CONFORMANCE.md).
 
-## Run it
+## Design decisions
 
-Needs Node.js 22.18 or newer.
+| Decision                                              | What it costs                                        |
+| ----------------------------------------------------- | ---------------------------------------------------- |
+| [Receipts from signed data only][a1]                  | A publisher must add a feed to take part             |
+| [Static sites, state in the browser][a2]              | No push alerts, no sync between devices              |
+| [Signed, hash-chained log with pinning][a3]           | The first visit trusts the key it sees               |
+| [Fixed rules decide impact][a4]                       | Only typed notices are judged automatically          |
+| [Every agent write asks first][a5]                    | One more click, even for changes that are reversible |
+| [Calendar files instead of a notification server][a6] | The calendar app decides how often it looks          |
+| [The official runtime, unchanged][a7]                 | Its limits are ours until it changes upstream        |
 
-```sh
-npm ci
-npm run build     # four sites into dist/local
-npm start         # http://localhost:4170 and three publisher origins
-```
+[a1]: docs/adr/0001-signed-data-not-model-text.md
+[a2]: docs/adr/0002-static-and-local-first.md
+[a3]: docs/adr/0003-signed-log-with-pinning.md
+[a4]: docs/adr/0004-deterministic-impact.md
+[a5]: docs/adr/0005-confirm-every-write.md
+[a6]: docs/adr/0006-calendar-not-notification-server.md
+[a7]: docs/adr/0007-official-runtime-unchanged.md
 
-| Command               | What it does                                                   |
-| --------------------- | -------------------------------------------------------------- |
-| `npm run check`       | Types, lint, unit tests with coverage, build and browser tests |
-| `npm run conformance` | The hackathon's official Stage 1 checker on all four sites     |
-| `npm run errata`      | The publisher command line                                     |
-| `npm run screenshots` | Regenerate the images in the guides                            |
-| `npm run bench`       | Measure verification time and page weight                      |
+## Use it on your own site
 
-Browser tests need two browsers once: `npx playwright install chromium firefox`. Details and
-troubleshooting are in the [development guide](docs/DEVELOPMENT.md).
-
-## Publish your own notices
-
-Any static site can do this. Open `publish.html` on the desk to create, correct and sign
-notices in the browser, or use the command line. Keep the key file private.
+Any static site can publish correctable notices. Create and sign them on the desk's
+[publishing page](https://errata-desk.pages.dev/publish), or from the command line. Keep the
+key file private.
 
 ```sh
 npm run errata -- keygen --key my.key.json
@@ -122,27 +138,70 @@ npm run errata -- sign --feed errata.json --key my.key.json
 
 Both also write `errata.ics`. Serve the two files with `Access-Control-Allow-Origin: *`.
 
-To show the notices on your own pages, add one element. It checks the signature in the
-reader's browser and lists your notices, what changed and a calendar link:
+**Show your notices** with one element. It checks the signature in the reader's browser and
+lists your notices, what changed and a calendar link. The page must use HTTPS.
 
 ```html
-<script type="module" src="https://YOUR-DESK/errata-notices.js"></script>
+<script type="module" src="https://errata-desk.pages.dev/errata-notices.js"></script>
 <errata-notices src="/errata.json"></errata-notices>
 ```
 
-The script comes with the desk build, so you can also serve your own copy. The page must
-use HTTPS. To verify feeds in your own
-project, use `errata-kit.js`, which the desk build produces. The format is in
+**Verify a feed in your own code** with `errata-kit.js`, which has no dependencies:
+
+```js
+import { assessImpact, verifyFeed } from 'https://errata-desk.pages.dev/errata-kit.js';
+
+const response = await fetch('https://errata-wrenfield-aging.pages.dev/errata.week-later.json');
+const feed = await verifyFeed(await response.json());
+if (feed.success) {
+  const notice = feed.data.notices.find((n) => n.noticeId === 'application-deadline');
+  // You saw version 1 and planned to act on 19 March.
+  console.log(assessImpact(1, { kind: 'deadline', actOn: '2027-03-19' }, notice).status);
+  // "action-needed"
+}
+```
+
+You can serve your own copy of either script; both come with the desk build. The format is in
 [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
-## Layout
+## Run it locally
+
+Needs Node.js 22.18 or newer.
+
+```sh
+git clone https://github.com/rishabh0049/agentic-web.git
+cd agentic-web
+npm ci
+npm run build     # four sites into dist/local
+npm start         # http://localhost:4170 and three publisher origins
+```
+
+| Command               | What it does                                                   |
+| --------------------- | -------------------------------------------------------------- |
+| `npm run check`       | Types, lint, unit tests with coverage, build and browser tests |
+| `npm run conformance` | The official conformance checker on all four sites             |
+| `npm run smoke`       | Browser checks against the deployed sites                      |
+| `npm run errata`      | The publisher command line                                     |
+| `npm run screenshots` | Regenerate the images in the guides                            |
+| `npm run bench`       | Measure verification time and page weight                      |
+
+Browser tests need two browsers once: `npx playwright install chromium firefox`. Details and
+troubleshooting are in the [development guide](docs/DEVELOPMENT.md).
+
+**Fork it and host your own:** change the four addresses in `sites.config.json`, build, and
+upload to any static host that can set headers. The
+[deployment guide](docs/DEPLOYMENT.md) walks through it on a free plan.
+
+## Project layout
 
 ```text
 src/kit/          the signed feed: format, verification, impact rules, CLI
 src/shared/       consent, private-detail guard, safe fetching, dialog
 sites/desk/       Errata Care Desk
 sites/publisher/  the three organisation websites: a shared source, a page and theme each
+sites/embed/      the <errata-notices> element
 scripts/          build, local server, demo data, conformance runner
+tests/            unit, browser, live-site and screenshot tests
 vendor/           the official browser runtime, unchanged
 ```
 
@@ -161,22 +220,23 @@ vendor/           the official browser runtime, unchanged
 | [Testing](docs/TESTING.md)                   | What is and is not covered           |
 | [Deployment](docs/DEPLOYMENT.md)             | Hosting the four sites               |
 
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Report
-vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
-
 ## Limits
 
 - No server, so the desk cannot push a message while it is closed. A calendar app chooses
-  how often it refreshes; Google Calendar can take a day or more.
+  how often it refreshes, which can be a day or more.
 - A calendar file is not signed. Treat it as a prompt to look; the desk verifies the feed.
 - It cannot know about a change a publisher never records.
 - A first visit trusts the publisher's key it sees. Later visits hold it to that key.
 - The private-detail guard finds the saved name, email addresses and phone numbers. It
   does not recognise other sensitive text or look-alike letters.
-- Allowing a partner means trusting its code; see the threat model.
-- Tested in Chromium and Firefox, not Safari. The demo organisations are fictional.
+- Allowing a partner means trusting its code; see the [threat model](docs/THREAT_MODEL.md).
+- Tested in Chromium and Firefox, not Safari.
+- The demo organisations are fictional, and nothing sent on their websites goes anywhere.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Report
+vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

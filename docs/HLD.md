@@ -34,6 +34,18 @@ benefits, health or law. Alerts rely on calendar feeds and on checks while the p
 
 ## 4. Architecture
 
+The four sites are deployed as separate static projects, so each has its own origin, key and
+storage, as independent organisations would.
+
+```mermaid
+flowchart LR
+  V((Visitor's browser))
+  V --> D[errata-desk.pages.dev<br/>Care Desk]
+  V --> O[three organisation sites<br/>each its own origin]
+  D -- after consent --> O
+  V -- visitor's own key --> L[AI provider]
+```
+
 ```mermaid
 flowchart TB
   subgraph Browser["Visitor's browser"]
@@ -59,6 +71,9 @@ flowchart TB
 | Errata kit      | Feed format, signing, verification, impact rules. No dependencies, reusable   |
 | CareDesk        | The only code that changes the record. UI and agents call the same methods    |
 | Publisher sites | A website with its own form, a signed feed, and agent actions for both        |
+| Publishing page | Signs and corrects a feed in the publisher's browser; uploads nothing         |
+| Embed element   | `<errata-notices>`: verified notices on any web page                          |
+| Calendar files  | `errata.ics` beside each feed, for changes while the desk is closed           |
 | Agent runtime   | Official browser runtime, vendored unchanged, extended only through its hooks |
 
 ## 5. Data model
@@ -118,7 +133,8 @@ sequenceDiagram
 
 ## 7. Trust boundaries
 
-1. Publisher files are untrusted until shape, signature, chain and pin all pass.
+1. Publisher files are untrusted until shape, signature, chain and pin all pass. A first-time
+   reader has no pin, so it trusts whoever signed the file it was served.
 2. Partner agent text is untrusted: given to the model as data, never saved.
 3. Model output can request actions. It cannot confirm them, decide impact, or send more
    than the visitor can read.
@@ -146,11 +162,11 @@ Measured with `npm run bench` on a 2022 laptop processor (i5-12450H), Node 24:
 
 | Feed entries | File size | Verification (median) |
 | ------------ | --------- | --------------------- |
-| 10           | 5 KB      | 5 ms                  |
-| 100          | 44 KB     | 36 ms                 |
-| 500 (limit)  | 221 KB    | 159 ms                |
+| 10           | 5 KB      | 1 ms                  |
+| 100          | 44 KB     | 6 ms                  |
+| 500 (limit)  | 221 KB    | 27 ms                 |
 
-The desk's own script is about 82 KB gzipped, plus the agent runtime.
+The desk's own script is about 90 KB gzipped, plus the agent runtime.
 
 Every file is static, so traffic is a CDN's job and there is no per-visitor server cost. A
 check is one request per publisher, in parallel. LLM use is billed to the visitor. Limits:
@@ -158,6 +174,9 @@ check is one request per publisher, in parallel. LLM use is billed to the visito
 
 Verification is linear in the number of entries. A publisher that outgrows 500 needs a new
 format version with signed checkpoints ([ADR 3](adr/0003-signed-log-with-pinning.md)).
+
+These are single-machine timings and will differ elsewhere. The point is the shape: well
+under a tenth of a second at the size limit.
 
 ## 10. Observability
 
@@ -168,9 +187,12 @@ structured entries, and shown to the visitor in words.
 
 Unit and property tests for the kit and service; browser tests on four real origins with
 production headers in Chromium and Firefox; the official conformance checker. CI runs all
-of it, plus dependency audit and static analysis. See [testing](TESTING.md).
+of it, plus dependency audit and static analysis. After a deployment, `npm run smoke` repeats
+the main journeys on the public addresses. See [testing](TESTING.md).
 
 ## 12. Alternatives considered
+
+The main decisions, with what each costs, are recorded in [the decision records](adr/).
 
 | Alternative                     | Why not                                                       |
 | ------------------------------- | ------------------------------------------------------------- |

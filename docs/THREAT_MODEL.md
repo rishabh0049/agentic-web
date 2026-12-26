@@ -6,41 +6,45 @@
 **Untrusted:** publisher files, partner agents and their text, model output, browser
 storage, and anything typed into a form.
 
-| Threat                                  | Defence                                                | What remains                                                  |
-| --------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------- |
-| Feed edited in transit or on the host   | Signature over the whole file                          | Whoever holds the key can publish anything                    |
-| Publisher quietly rewrites the past     | Hash chain and pinned head                             | A first-time reader has nothing to compare with               |
-| Old copy replayed to hide a correction  | Pinned entry count, no cache, `validUntil`             | A correction never seen can be withheld until stale           |
-| Stolen or old key                       | Key changes need the previous key                      | A reader who has not seen a rotation still trusts the old key |
-| Publisher never records a change        | None possible                                          | Stated plainly in the interface                               |
-| Prompt injection in notices or partners | Data-not-instructions rule, confirmation, rules decide | A model may still write misleading prose                      |
-| Invisible text in a notice              | Control, direction, filler and tag characters refused  | Unusual but visible text is accepted                          |
-| Agent writes without permission         | Every write irreversible; dialog shows the arguments   | A visitor can approve without reading                         |
-| More sent than the visitor saw          | Requests over 140 characters are refused               | Covers partner requests, not the AI provider                  |
-| Private details sent to a partner       | Guard blocks name, email, phone, after normalising     | Look-alike letters and other sensitive text pass              |
-| Misleading link in a reply              | Every outside link shows its real host                 | A visitor can still follow it                                 |
-| Contact before consent                  | No third-party request on load; gate and runtime card  | The host of this site sees ordinary web requests              |
-| Script injection                        | React and `textContent`, CSP, Trusted Types            | The vendored runtime renders its own markup                   |
-| Clickjacking                            | Framing denied everywhere except `/bridge/`            | The bridge offers only public reads                           |
-| Edited or corrupt browser storage       | Validated on load; bad data set aside                  | A visitor can alter their own record                          |
-| Site posing as another                  | A followed site is named by its real address first     | Look-alike domain names                                       |
-| Hostile followed feed                   | HTTPS, no cookies or redirects, size and time limits   | It can publish falsehoods under its own name                  |
-| Edited restore file                     | Notices rebuilt from signed entries; no permissions in | The visitor's own dates and titles are taken as written       |
-| Calendar file altered or made up        | Unsigned by design; the desk verifies the feed         | A calendar app shows whatever the host serves                 |
-| Crafted follow link                     | Only fills in a validated address                      | The visitor may still choose to follow it                     |
-| Crafted "watch this date" link          | Three known sites, every part checked, asks first      | The visitor may add a step they did not mean to               |
-| Partner reaching an organisation's form | The bridge offers only the two notice reads            | None known                                                    |
-| Agent fills or sends a form unasked     | Page's own dialog shows every value; no means no       | A visitor can approve without reading                         |
-| Publisher loads our embed script        | They can serve their own copy instead                  | A hotlinked script is trusted like any third-party script     |
-| Embedded notices rewritten by the host  | Signature and chain are checked                        | The embed keeps no pin; the desk does                         |
-| Supply chain                            | Lockfile, few runtime dependencies, audit in CI        | Trust in npm packages and the official runtime                |
+| Threat                                  | Defence                                                | What remains                                                                                 |
+| --------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| Feed edited in transit or on the host   | Signature over the whole file                          | A host can re-sign with its own key: readers with a pin refuse it, first-time readers cannot |
+| Publisher quietly rewrites the past     | Hash chain and pinned head                             | A first-time reader has nothing to compare with                                              |
+| Old copy replayed to hide a correction  | Pinned entry count, no cache, `validUntil`             | A correction never seen can be withheld until stale                                          |
+| Stolen or old key                       | Key changes need the previous key                      | A reader who has not seen a rotation still trusts the old key                                |
+| Publisher never records a change        | None possible                                          | Stated plainly in the interface                                                              |
+| Prompt injection in notices or partners | Data-not-instructions rule, confirmation, rules decide | A model may still write misleading prose                                                     |
+| Invisible text in a notice or request   | Refused in feeds and in what is sent to a partner      | Unusual but visible text is accepted                                                         |
+| Agent writes without permission         | Every write irreversible; dialog shows the arguments   | A visitor can approve without reading                                                        |
+| More sent than the visitor saw          | Requests over 140 characters are refused               | Covers partner requests, not the AI provider                                                 |
+| Private details sent to a partner       | Guard blocks name, email, phone, after normalising     | Look-alike letters and other sensitive text pass                                             |
+| Misleading link in a reply              | Every outside link shows its real host or mail address | A visitor can still follow it                                                                |
+| Contact before consent                  | No third-party request on load; gate and runtime card  | The host of this site sees ordinary web requests                                             |
+| Script injection                        | React and `textContent`, CSP, Trusted Types            | The vendored runtime renders its own markup                                                  |
+| Injected script steals the AI key       | `script-src 'self'`, no third-party scripts            | The policy allows any https connection, for the visitor's choice of provider                 |
+| Demo restart used to swap a key         | The same publisher and key are required                | A visitor who deletes the record trusts anew                                                 |
+| Clickjacking                            | Framing denied everywhere except `/bridge/`            | The bridge offers only public reads                                                          |
+| Edited or corrupt browser storage       | Validated on load; bad data set aside                  | A visitor can alter their own record                                                         |
+| Site posing as another                  | A followed site is named by its real address first     | Look-alike domain names                                                                      |
+| Hostile followed feed                   | HTTPS, no cookies or redirects, size and time limits   | It can publish falsehoods under its own name                                                 |
+| Edited restore file                     | Notices rebuilt from signed entries; no permissions in | The visitor's own dates and titles are taken as written                                      |
+| Calendar file altered or made up        | Unsigned by design; the desk verifies the feed         | A calendar app shows whatever the host serves                                                |
+| Crafted follow link                     | Only fills in a validated address                      | The visitor may still choose to follow it                                                    |
+| Crafted "watch this date" link          | Three known sites, every part checked, asks first      | The visitor may add a step they did not mean to                                              |
+| Partner reaching an organisation's form | The bridge offers only the two notice reads            | None known                                                                                   |
+| Agent fills or sends a form unasked     | Page's own dialog shows every value; no means no       | A visitor can approve without reading                                                        |
+| Publisher loads our embed script        | They can serve their own copy instead                  | A hotlinked script is trusted like any third-party script                                    |
+| Embedded notices rewritten by the host  | Signature and chain are checked                        | The widget keeps no pin, so a re-signed file passes; it guards against edits, not takeover   |
+| Supply chain                            | Lockfile, few runtime dependencies, audit in CI        | Trust in npm packages and the official runtime                                               |
 
 ## What allowing a partner means
 
 A partner's network and bridge are its own code, run in your tab with your model. The desk
 lists only the three demo publishers. A hostile partner could receive the request text on
-its server, and the official runtime lets a network fetch public web addresses without a
-further prompt. Allow only organisations you trust with what you send them.
+its server, and the official runtime lets a network call addresses of its choosing without a
+further prompt, within the page's policy: any https site, and services on the visitor's own
+machine unless the browser blocks them. Allow only organisations you trust with what you send
+them.
 
 ## Keys and secrets
 

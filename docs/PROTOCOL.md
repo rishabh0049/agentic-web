@@ -55,7 +55,8 @@ changes.
 
 ## Limits
 
-File 256 KB; 500 entries; title and publisher name 120 characters; statement and reason 500.
+File 256 KB; 500 entries; title and publisher name 120 characters; statement and reason 500;
+each required item 80. A notice id is up to 64 lowercase letters, digits and hyphens.
 Text must not contain control, line or paragraph separator, direction-changing, filler, tag or
 invisible characters, or variation selectors other than U+FE0E and U+FE0F. The zero-width
 joiners U+200C and U+200D are allowed.

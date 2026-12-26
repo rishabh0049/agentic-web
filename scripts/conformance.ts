@@ -1,5 +1,5 @@
 /**
- * Run the hackathon's official Stage 1 check against every local site.
+ * Run the official conformance check against every local site.
  *
  *   npm run build && npm run conformance
  */

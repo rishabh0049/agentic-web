@@ -9,12 +9,18 @@
 | `src/kit/validate.ts`             | Exact-shape validation and size limits                          |
 | `src/kit/feed.ts`                 | Create, append, rotate and `verifyFeed`                         |
 | `src/kit/impact.ts`               | `assessImpact`, a pure function                                 |
+| `src/kit/calendar.ts`             | RFC 5545 calendar from a feed                                   |
+| `src/kit/corrections.ts`          | What changed between versions of a notice                       |
 | `src/kit/cli.ts`                  | Publisher command line                                          |
 | `src/shared/`                     | Consent gate, private-detail guard, safe fetch, dialog, runtime |
+| `src/shared/link-hosts.ts`        | Shows where each outside link in the chat leads                 |
 | `sites/desk/src/care-store.ts`    | Record types, validation, storage with fallback                 |
 | `sites/desk/src/care-desk.ts`     | The one service used by both UI and agents                      |
 | `sites/desk/src/actions.ts`       | Agent actions and confirmation wording                          |
 | `sites/desk/src/assistant-*.ts`   | What the desk does when the runtime asks to confirm or contact  |
+| `sites/desk/src/publish*`         | Signing and correcting a feed in the browser                    |
+| `sites/desk/src/restore.ts`       | Reading a downloaded record back, trusting only signed entries  |
+| `sites/embed/errata-notices.ts`   | The `<errata-notices>` element                                  |
 | `sites/publisher/pages/`          | One page and icon for each organisation                         |
 | `sites/publisher/styles/`         | A shared layout and a theme for each organisation               |
 | `sites/publisher/src/services.ts` | Each organisation's form, its rules and its wording             |
@@ -106,9 +112,10 @@ the dates passed.
 ### Leaving the device
 
 `screen` runs before every partner contact and refuses a request that is longer than the
-140 characters the consent card shows, or that contains private details after Unicode
-normalisation. Deleting the record also clears the runtime's "Always allow" list and chat
-history.
+140 characters the consent card shows, that holds any character which takes no space on screen
+(Unicode `Default_Ignorable_Code_Point`, which can spell out text unseen), or that contains
+private details after Unicode normalisation. Deleting the record also clears the runtime's
+"Always allow" list and chat history.
 
 ### Consent
 
@@ -121,6 +128,12 @@ because the runtime skips the hook after "Always allow".
 
 The visitor may also turn on automatic checks. That is stored per origin and covers only the
 desk's reads of public notice files, not partner agents. It is off by default.
+
+### Starting the demo again
+
+The demo reads the first week's feeds again, which are shorter than what a pin may have seen,
+so it does not require the pinned history. It does require the same publisher and key. A
+changed key is accepted only after the visitor deletes their record.
 
 ### Restore
 
@@ -199,6 +212,8 @@ The desk's three scripts share one instance: `site.js` and `site-actions.js` imp
 
 ## Headers
 
-`_headers` sets CORS only on public files, a Content-Security-Policy with Trusted Types,
-`frame-ancestors 'none'` on the pages but not on `/bridge/`, and a stricter policy for the
-sandbox worker. The local server applies the same file, so browser tests run under it.
+`_headers` sets CORS on the files other sites must read, a Content-Security-Policy with
+Trusted Types, `frame-ancestors 'none'` on the pages but not on `/bridge/`, and a stricter
+policy for the sandbox worker. The local server applies the same file, so browser tests run
+under it. Cloudflare Pages also allows cross-origin reads of every other file; all of them are
+public, and no request carries credentials.

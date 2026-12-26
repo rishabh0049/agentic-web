@@ -27,5 +27,5 @@ env.json
 .wrangler/
 .DS_Store
 
-# Local working notes: planning and submission drafts, not part of the project
+# Local working notes, not part of the project
 notes/
