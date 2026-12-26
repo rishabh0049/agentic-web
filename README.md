@@ -18,11 +18,9 @@ correction, it shows which of your decisions no longer holds, and leaves the oth
 
 ## Demo video
 
-_A walkthrough of under two minutes will be linked here._
+[![Watch the demo](https://img.youtube.com/vi/7FtPKjW8pTw/hqdefault.jpg)](https://youtu.be/7FtPKjW8pTw)
 
-<!-- When it is uploaded, replace the line above with:
-[![Watch the demo](https://img.youtube.com/vi/VIDEO_ID/maxresdefault.jpg)](https://youtu.be/VIDEO_ID)
--->
+[Watch the walkthrough](https://youtu.be/7FtPKjW8pTw) (under two minutes).
 
 ## Live sites
 
