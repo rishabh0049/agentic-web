@@ -39,6 +39,11 @@ product. The three organisations are fictional and exist to issue corrections.
 [n-cli]: https://errata-cedar-grove.pages.dev/cedar_grove_clinic.network.json
 [n-r]: https://errata-dial-a-ride.pages.dev/wrenfield_dial_a_ride.network.json
 
+The desk also connects to one agent network that another team runs,
+[RecallDesk](https://recalldesk-webin.pages.dev/), to ask whether a product, food or vehicle
+has been recalled. Nothing goes to it until you approve the request on screen, and the desk
+does not follow it on to further sites.
+
 ## Try it in one minute
 
 1. On the [Care Desk](https://errata-desk.pages.dev), press **Start the 1-minute demo** and
@@ -53,8 +58,8 @@ product. The three organisations are fictional and exist to issue corrections.
    the desk.
 
 With your own AI provider key (**AI settings**) the assistant fixes the broken step, asks for
-a date with a form in the chat, adds calendar reminders, and asks an organisation's own agent
-after you allow it. Every change waits for your confirmation.
+a date with a form in the chat, adds calendar reminders, and asks an organisation's own agent,
+or RecallDesk, after you allow it. Every change waits for your confirmation.
 
 ## Screenshots
 
@@ -228,6 +233,8 @@ vendor/           the official browser runtime, unchanged
 - The private-detail guard finds the saved name, email addresses and phone numbers. It
   does not recognise other sensitive text or look-alike letters.
 - Allowing a partner means trusting its code; see the [threat model](docs/THREAT_MODEL.md).
+- RecallDesk belongs to another team. It can change or stop working, and its answers are not
+  signed notices: the desk never saves them or plans around them.
 - Tested in Chromium and Firefox, not Safari.
 - The demo organisations are fictional, and nothing sent on their websites goes anywhere.
 

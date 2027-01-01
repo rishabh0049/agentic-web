@@ -49,6 +49,7 @@ const CHIPS: Record<SiteKey, [label: string, say: string][]> = {
     ['Ask Dial-a-Ride', 'Ask Dial-a-Ride how far ahead to book.'],
     ['What does my plan rest on?', 'What does my plan rest on?'],
     ['Remind me', 'Remind me before my dates.'],
+    ['Any recalls?', 'Ask RecallDesk whether any adult bed rail has been recalled.'],
   ],
   benefits: [
     ['When do applications close?', 'When do home support applications close?'],
@@ -236,7 +237,7 @@ function manifest(input: ManifestInput) {
       deny_origins: [],
       note:
         input.allowedPeers.length > 0
-          ? 'Only the listed publisher sites, after the visitor agrees.'
+          ? 'Only the sites in allowed_peers, after the visitor agrees.'
           : 'This site contacts no other site.',
     },
     agent_mcp: {
@@ -310,8 +311,17 @@ async function buildDesk(env: EnvName, out: string): Promise<void> {
   await mkdir(out, { recursive: true });
 
   const networkOf = (p: (typeof config.publishers)[number]) => `${p.base}${p.network}`;
+  const [recalls] = config.partners;
+  if (!recalls) throw new Error('[build] sites.config.json names no partner for the desk.');
+  const recallsSite = new URL('./', recalls.url).href;
+  const peers = [...config.publishers.map((p) => p.base), ...config.partners.map((p) => p.url)].map(
+    (url) => new URL(url).origin,
+  );
   const hocon = fill(await readFile(source('desk/errata_care_desk.hocon'), 'utf8'), {
     __MODEL__: readSitesFile().model,
+    __RECALLS_URL__: recalls.url,
+    __RECALLS_NAME__: recalls.name,
+    __RECALLS_SITE__: recallsSite,
     ...Object.fromEntries(config.publishers.map((p) => [`__${p.key.toUpperCase()}_URL__`, networkOf(p)])),
   });
 
@@ -321,7 +331,11 @@ async function buildDesk(env: EnvName, out: string): Promise<void> {
   const repo = config.repositoryUrl ? ` <a href="${escapeHtml(config.repositoryUrl)}">Source code</a>.` : '';
   const html = await page(
     source('desk/index.html'),
-    { '<!--PUBLISHER_LINKS-->': links, '<!--REPO_LINK-->': repo },
+    {
+      '<!--PUBLISHER_LINKS-->': links,
+      '<!--REPO_LINK-->': repo,
+      '<!--PARTNER_LINK-->': `<a href="${escapeHtml(recallsSite)}">${escapeHtml(recalls.name)}</a>`,
+    },
     {
       title: 'Ask the assistant',
       note: 'Your messages and the plan data it reads go to the AI provider you choose.',
@@ -352,16 +366,11 @@ async function buildDesk(env: EnvName, out: string): Promise<void> {
       networkName: DESK_NETWORK,
       network: await parseNetwork(hocon),
       agentTools: DESK_ACTIONS,
-      allowedPeers: config.publishers.map((p) => new URL(p.base).origin),
+      allowedPeers: peers,
     }),
   );
   buildNetwork(out, DESK_NETWORK);
-  await writeHosting(
-    out,
-    DESK_NETWORK,
-    ['errata-kit.js', 'errata-notices.js'],
-    config.publishers.map((p) => new URL(p.base).origin),
-  );
+  await writeHosting(out, DESK_NETWORK, ['errata-kit.js', 'errata-notices.js'], peers);
 }
 
 async function buildPublisher(env: EnvName, info: PublisherInfo, out: string): Promise<void> {

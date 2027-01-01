@@ -2,7 +2,7 @@
  * Checks the deployed sites, at the addresses in sites.config.json: `npm run smoke`.
  * A script stands in for the model, so it needs no key.
  */
-import { PUBLISHER_INFO } from '../../scripts/sites.ts';
+import { PUBLISHER_INFO, siteConfig } from '../../scripts/sites.ts';
 import { dialog, expect, PUBLISHER, startDemo, statuses, steps, test, weekLater } from '../e2e/fixtures.ts';
 import { chat, connect, say, scriptModel } from '../e2e/model.ts';
 
@@ -18,6 +18,18 @@ test('other sites may read each organisation, and only the bridge may be framed'
     const bridge = await request.get(`${PUBLISHER[key]}bridge/action-bridge.html`);
     expect(bridge.status()).toBe(200);
     expect(bridge.headers()['content-security-policy']).not.toContain('frame-ancestors');
+  }
+});
+
+// Another team runs this one, so it can change without anything here changing.
+test("the other team's network can still be read from the desk", async ({ request }) => {
+  for (const { name, url } of siteConfig('production').partners) {
+    const site = new URL('./', url).href;
+    for (const file of ['agent-manifest.json', `${url.slice(site.length)}.network.json`]) {
+      const response = await request.get(`${site}${file}`);
+      expect(response.status(), `${name} ${file}`).toBe(200);
+      expect(response.headers()['access-control-allow-origin']).toBe('*');
+    }
   }
 });
 

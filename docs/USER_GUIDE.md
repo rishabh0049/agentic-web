@@ -119,6 +119,7 @@ The buttons above the chat ask the common questions in one click. Other things t
 - "Ask Dial-a-Ride how far ahead a ride must be booked."
 - "Fix the step that no longer works."
 - "Remind me before my dates."
+- "Ask RecallDesk whether any adult bed rail has been recalled."
 
 If it needs a date, it shows a form in the chat:
 
@@ -129,6 +130,10 @@ Before it contacts an organisation's own assistant you see who and exactly what:
 ![Consent card with the organisation, its address and the request](images/partner-consent.png)
 
 ![The answer, after allowing](images/partner-answer.png)
+
+RecallDesk is not one of the demo organisations. It is another team's assistant that searches
+U.S. recall records for products, food and vehicles. Ask about the thing, not the person. Its
+answer is never saved to your record, and finding no match does not prove an item is safe.
 
 Before it changes your record, a dialog shows the change. A request that contains the name
 you saved, an email address, a phone number or characters that cannot be seen, or that is too

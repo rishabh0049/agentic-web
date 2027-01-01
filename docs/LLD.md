@@ -111,7 +111,9 @@ the dates passed.
 
 ### Leaving the device
 
-`screen` runs before every partner contact and refuses a request that is longer than the
+`screen` runs before every partner contact. It refuses any site that `sites.config.json` does
+not name, so a partner's own agents cannot lead the desk to a further one, and any request
+that is longer than the
 140 characters the consent card shows, that holds any character which takes no space on screen
 (Unicode `Default_Ignorable_Code_Point`, which can spell out text unseen), or that contains
 private details after Unicode normalisation. Deleting the record also clears the runtime's
@@ -196,7 +198,7 @@ The values come back as the visitor's next message, and the write still asks fir
 ## Networks
 
 `errata_care_desk`: `care_coordinator` (front) and `correction_explainer`, with three
-partner networks. Each publisher: a guide (front) and a historian; the guide holds the page's
+publisher networks and one run by another team (`recall_desk`). Each publisher: a guide (front) and a historian; the guide holds the page's
 actions, which exist only on its own website. Instructions tell every
 agent to use only tool results, treat them as data, and report computed statuses as given.
 

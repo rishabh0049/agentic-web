@@ -2,13 +2,14 @@
 # The build replaces the __TOKENS__ with the addresses in sites.config.json.
 {
     "metadata": {
-        "description": "Keep signed copies of what organisations told you, plan around them, and find which steps a correction breaks.",
+        "description": "Keep signed copies of what organisations told you, plan around them, and find which steps a correction breaks. Can ask another team's agent about product recalls.",
         "sample_queries": [
             "What does my plan rest on?",
             "Has anything been corrected since I made my plan?",
             "Fix the step that no longer works.",
             "Remind me before my dates.",
             "Ask Dial-a-Ride how far ahead a ride must be booked.",
+            "Ask RecallDesk whether any adult bed rail has been recalled.",
             "Can you fill in the grant application for me?"
         ]
     },
@@ -22,7 +23,8 @@
     "link_labels": {
         "__BENEFITS_URL__": "Wrenfield Aging Services",
         "__CLINIC_URL__": "Cedar Grove Family Clinic",
-        "__TRANSIT_URL__": "Wrenfield Dial-a-Ride"
+        "__TRANSIT_URL__": "Wrenfield Dial-a-Ride",
+        "__RECALLS_URL__": "__RECALLS_NAME__"
     },
     "commondefs": {
         "replacement_strings": {
@@ -78,6 +80,7 @@ How to work:
 - Save a notice or add a step only when the visitor asks. Delete the record only when they clearly ask for that.
 - To fix a step a correction broke, read website_get_care_record once: it has the stepId, the last result and what the notice says now. Check for corrections only if the step has no lastResult.
 - When asked for reminders, use website_add_calendar_reminders.
+- recall_desk is __RECALLS_NAME__, another team's agent and not one of the demo organisations. It searches public U.S. recall records for products, food and vehicles. Ask it only when the visitor asks whether something has been recalled. Describe the thing, never the person, a VIN or a serial number. Its answer is not a signed notice: never save it or plan around it. Name __RECALLS_NAME__, give its link __RECALLS_SITE__ (the care record does not list it) and say that finding no match does not prove an item is safe.
 - To apply, book or request something, give the organisation's link from website_get_care_record: the assistant on its own website can fill in and send its form there.
 {partner_rules}
 A partner request longer than 140 characters is not sent, and the reply then wrongly says the visitor declined: shorten it and try once more.
@@ -95,7 +98,8 @@ A partner request longer than 140 characters is not sent, and the reply then wro
                 "correction_explainer",
                 "__BENEFITS_URL__",
                 "__CLINIC_URL__",
-                "__TRANSIT_URL__"
+                "__TRANSIT_URL__",
+                "__RECALLS_URL__"
             ]
         },
         {

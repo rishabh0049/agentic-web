@@ -3,6 +3,12 @@
   "model": "alibaba/qwen3.8-flash",
   "repositoryUrl": "https://github.com/rishabh0049/agentic-web/",
   "demoDate": "2026-12-20",
+  "partners": [
+    {
+      "name": "RecallDesk",
+      "url": "https://recalldesk-webin.pages.dev/recall_desk"
+    }
+  ],
   "environments": {
     "local": {
       "desk": "http://localhost:4170",

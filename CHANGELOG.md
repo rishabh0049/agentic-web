@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The desk can ask RecallDesk, another team's agent network, whether a product, food or
+  vehicle has been recalled, after you approve the request.
+- The desk refuses to contact any site it does not name, including one a partner's agents
+  ask for.
+
 ## 1.0.0 - 2026-12-26
 
 First release: the errata feed format, verification and command line; the Care Desk; three

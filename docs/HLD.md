@@ -43,6 +43,7 @@ flowchart LR
   V --> D[errata-desk.pages.dev<br/>Care Desk]
   V --> O[three organisation sites<br/>each its own origin]
   D -- after consent --> O
+  D -- after consent --> P[RecallDesk<br/>another team's agents]
   V -- visitor's own key --> L[AI provider]
 ```
 

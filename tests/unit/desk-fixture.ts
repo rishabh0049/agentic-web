@@ -24,6 +24,7 @@ export const CONFIG: SiteConfig = {
     network: `net_${p.key}`,
     noticeIds: p.notices.map((n) => n.noticeId),
   })),
+  partners: [{ name: 'RecallDesk', url: 'https://recalls.example/recall_desk' }],
 };
 
 export interface World {

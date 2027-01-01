@@ -37,6 +37,10 @@ composition cycle, a model that never stops, and an origin outside the manifest.
 Browser tests answer the model requests from a script, so they need no key and do not vary.
 The runtime, networks, actions, consent card and partner bridge are all real.
 
+For RecallDesk, which another team hosts, the browser tests serve a small stand-in at its
+address, so CI does not depend on their site. `npm run smoke` checks that the real one can
+still be read.
+
 ## Not covered
 
 - Behaviour of a real model, such as whether it picks the right tool.

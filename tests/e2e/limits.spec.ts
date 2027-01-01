@@ -83,9 +83,9 @@ test('an origin the manifest does not list is never contacted', async ({ page })
   await page.goto(DESK);
   await connect(page);
   await say(page, 'Ask a stranger');
-  // The runtime asks first and applies the manifest's peer policy after.
-  await chat(page).getByRole('button', { name: 'Allow', exact: true }).click();
+  // Refused before any card: there is nothing to agree to.
   await expect(chat(page)).toContainText('They were not asked.');
-  expect(turns.at(-1)?.toolResult).toContain("not in errata_care_desk's allowed_peers");
+  await expect(chat(page)).toContainText('the desk contacts only the sites it names');
+  expect(turns).toHaveLength(2);
   expect(contacted).toEqual([]);
 });

@@ -35,7 +35,7 @@ function hooksFor(terms: string[]) {
 const ask = (requestText: string): ConsentInfo => ({
   kind: 'network',
   peerLabel: 'Wrenfield',
-  peerOrigin: 'wrenfield.example',
+  peerOrigin: 'benefits.example',
   requestText,
 });
 
@@ -60,6 +60,21 @@ describe('nothing leaves that the visitor could not read', () => {
     const { hooks, notify } = hooksFor([]);
     expect(hooks.screen(ask(request))).toBe(false);
     expect(notify).toHaveBeenCalledWith(expect.stringContaining('could not be seen'));
+  });
+});
+
+describe('the desk goes one hop and no further', () => {
+  it('lets a request through to a partner it names', () => {
+    const { hooks, notify } = hooksFor([]);
+    expect(hooks.screen({ ...ask('Any walker recalls?'), peerOrigin: 'recalls.example' })).toBe(true);
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  // A partner's agents may name sites of their own, which this visitor never agreed to.
+  it('refuses a site it does not name, whoever asks for it', () => {
+    const { hooks, notify } = hooksFor([]);
+    expect(hooks.screen({ ...ask('Any walker recalls?'), peerOrigin: 'third.example' })).toBe(false);
+    expect(notify).toHaveBeenCalledWith(expect.stringContaining('only the sites it names'));
   });
 });
 

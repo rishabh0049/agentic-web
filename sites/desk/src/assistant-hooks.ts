@@ -24,6 +24,12 @@ export interface HookDeps {
 
 export function makeHooks(deps: HookDeps) {
   const { desk, consent, config, ownOrigin } = deps;
+  // A partner's own agents may name further sites. The desk goes one hop and no further.
+  const named = new Set(
+    [...config.publishers.map((p) => p.base), ...config.partners.map((p) => p.url)].map(
+      (url) => new URL(url).host,
+    ),
+  );
   const isOwnWrite = (item: ReviewItem) => item.origin === ownOrigin && describeWrite(item, desk) !== null;
 
   return {
@@ -49,6 +55,10 @@ export function makeHooks(deps: HookDeps) {
      * visitor chose to always allow, when no question is asked.
      */
     screen: (info: ConsentInfo): boolean => {
+      if (!named.has(info.peerOrigin)) {
+        deps.notify(`Nothing was sent to ${info.peerLabel}: the desk contacts only the sites it names.`);
+        return false;
+      }
       const text = info.requestText ?? '';
       // Nothing may leave that the visitor could not read on the card.
       if (text.length > REVIEWABLE_CHARACTERS) {

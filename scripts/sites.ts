@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { isIsoDate } from '../src/kit/dates.ts';
-import type { PublisherKey, SiteConfig } from '../src/shared/site-config.ts';
+import type { PartnerSite, PublisherKey, SiteConfig } from '../src/shared/site-config.ts';
 import { PUBLISHERS } from './demo-data.ts';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,6 +19,7 @@ interface SitesFile {
   model: string;
   repositoryUrl: string;
   demoDate: string;
+  partners: PartnerSite[];
   environments: Record<EnvName, Record<SiteKey, string>>;
 }
 
@@ -99,12 +100,21 @@ function demoDate(): string {
   return value;
 }
 
+function partners(): PartnerSite[] {
+  return readSitesFile().partners.map((partner) => {
+    if (new URL(partner.url).protocol !== 'https:')
+      throw new Error(`${partner.name}: a partner network must use https.`);
+    return partner;
+  });
+}
+
 export function siteConfig(env: EnvName): SiteConfig {
   const urls = baseUrls(env);
   return {
     deskUrl: urls.desk,
     repositoryUrl: readSitesFile().repositoryUrl,
     demoDate: demoDate(),
+    partners: partners(),
     publishers: PUBLISHER_INFO.map((p) => {
       const demo = PUBLISHERS.find((d) => d.key === p.key);
       if (!demo) throw new Error(`No demo data for ${p.key}.`);

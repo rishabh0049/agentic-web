@@ -85,6 +85,13 @@ node vendor/agentify-website/scripts/check_partner.mjs \
   https://errata-wrenfield-aging.pages.dev/wrenfield_benefits --origin https://errata-desk.pages.dev
 ```
 
+And for the other team's network, which can change without notice:
+
+```sh
+node vendor/agentify-website/scripts/check_partner.mjs \
+  https://recalldesk-webin.pages.dev/recall_desk --origin https://errata-desk.pages.dev
+```
+
 A warning that the bridge page redirects from `.html` is expected on Cloudflare Pages; the
 runtime follows it.
 

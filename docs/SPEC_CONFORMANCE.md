@@ -38,11 +38,15 @@ Actions do not declare output schemas, which the specification recommends (secti
 
 | Requirement                         | How                                                                  |
 | ----------------------------------- | -------------------------------------------------------------------- |
-| Peer referenced by URL              | The desk network lists three publisher network URLs                  |
+| Peer referenced by URL              | Three publisher network URLs, and RecallDesk, run by another team    |
 | Runs locally on the caller's router | Runtime; the peer never receives the key                             |
 | Consent naming origin and purpose   | Runtime card for agents; desk dialog for its own feed reads          |
 | Relaxation only by explicit choice  | "Allow for this visit" and "Always allow" are buttons, never default |
 | HTTPS except local development      | Enforced by the build and by `parseSiteBase`                         |
+
+RecallDesk's address is in `sites.config.json`. The official `check_partner.mjs` reports that
+it can be called from the desk's public origin (1 January 2027). The desk goes no further than
+the sites it names: a request to any other network is refused before the consent card.
 
 ## Public files (sections 3.3 and 3.4)
 
@@ -80,7 +84,7 @@ addresses and phone numbers. See the [threat model](THREAT_MODEL.md) for its lim
 | Two-agent network and manifest on a web host  | All four sites                                 |
 | Runs in a browser with BYOK                   | `tests/e2e/agent.spec.ts` (stand-in model)     |
 | An internal agent and a grounded site action  | Desk coordinator, explainer and `website_*`    |
-| A second origin's network, after approval     | "a partner is asked only after consent"        |
+| A second origin's network, after approval     | `agent.spec.ts` and `partner.spec.ts`          |
 | The second site never receives the key        | Official checker, `page.key`                   |
 | No private context at the peer                | No allow rule exists; request text is screened |
 | Invalid network, cycle, budget, denied origin | `tests/e2e/limits.spec.ts`                     |
