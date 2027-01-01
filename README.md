@@ -39,10 +39,20 @@ product. The three organisations are fictional and exist to issue corrections.
 [n-cli]: https://errata-cedar-grove.pages.dev/cedar_grove_clinic.network.json
 [n-r]: https://errata-dial-a-ride.pages.dev/wrenfield_dial_a_ride.network.json
 
-The desk also connects to one agent network that another team runs,
+## Linked site
+
+The desk also calls one agent network that another team runs:
 [RecallDesk](https://recalldesk-webin.pages.dev/), to ask whether a product, food or vehicle
-has been recalled. Nothing goes to it until you approve the request on screen, and the desk
-does not follow it on to further sites.
+has been recalled. Its network URL is `https://recalldesk-webin.pages.dev/recall_desk`.
+
+- A card shows who will be contacted and the request before anything is sent. **Always
+  allow** skips the card for that site until the page is reloaded.
+- The request is one short sentence about the thing, not the person. It is not sent if it
+  holds the saved name, an email address or a phone number.
+- RecallDesk's network runs in your browser, on your key, with only the read actions its
+  bridge shares. The desk does not follow it on to further sites.
+- A call costs far more than the card's token estimate. In testing, one recall question
+  used about 12,000 tokens, more than Groq's free tier allows in a minute.
 
 ## Try it in one minute
 
